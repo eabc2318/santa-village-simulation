@@ -5,22 +5,23 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import fr.amu.iut.noel.building.Enclosure;
-import fr.amu.iut.noel.creatures.Lycanthrope;
 import fr.amu.iut.noel.exception.NoAlphaPairException;
 import fr.amu.iut.noel.exception.VillageException;
 import fr.amu.iut.noel.model.Gender;
 
 /**
- * A pack of lycanthropes living in an enclosure (at most one pack per enclosure), with a strict
+ * A pack of werewolves living in an enclosure (at most one pack per enclosure), with a strict
  * hierarchy led by an alpha pair.
  */
 public class Pack {
-    
+
+    private static final AtomicInteger COUNTER = new AtomicInteger(0);
 
     private final int id = COUNTER.incrementAndGet();
     private final Enclosure enclosure;
-    private final List<Lycanthrope> members = new ArrayList<>();
+    private final List<Werewolf> members = new ArrayList<>();
     private AlphaPair alphaPair;
     private boolean hasGivenBirth;   // a litter was born during the current mating season
 
@@ -40,7 +41,7 @@ public class Pack {
     }
 
     /** Returns the members (read only). */
-    public List<Lycanthrope> getMembers() {
+    public List<Werewolf> getMembers() {
         return Collections.unmodifiableList(members);
     }
 
@@ -64,62 +65,61 @@ public class Pack {
 
     /** Describes the pack in one line. */
     public String describe() {
-        return "Pack #" + id + " [" + members.size() + " lycanthropes, "
+        return "Pack #" + id + " [" + members.size() + " werewolves, "
                 + (alphaPair == null ? "no alpha pair" : alphaPair.describe()) + "]";
     }
 
     /** Describes every member, sorted by rank. */
     public String describeMembers() {
         StringBuilder text = new StringBuilder();
-        for (Lycanthrope member : Sorting.mergeSort(members, Comparator.comparing(Lycanthrope::getRank))) {
+        for (Werewolf member : Sorting.mergeSort(members, Comparator.comparing(Werewolf::getRank))) {
             text.append("   ").append(member.describe()).append(System.lineSeparator());
         }
         return text.toString();
     }
 
-   
-    /** Adds a lycanthrope present in the enclosure to the pack. */
-    public void addMember(Lycanthrope lycanthrope) {
-        if (lycanthrope.getLocation() != enclosure) {
-            throw new IllegalArgumentException(lycanthrope.getName() + " is not in " + enclosure.getName());
+    /** Adds a werewolf present in the enclosure to the pack. */
+    public void addMember(Werewolf werewolf) {
+        if (werewolf.getLocation() != enclosure) {
+            throw new IllegalArgumentException(werewolf.getName() + " is not in " + enclosure.getName());
         }
-        members.add(lycanthrope);
-        lycanthrope.setPack(this);
+        members.add(werewolf);
+        werewolf.setPack(this);
     }
 
     /** Removes a member: it becomes a loner without rank. */
-    public void removeMember(Lycanthrope lycanthrope) {
-        if (members.remove(lycanthrope)) {
-            lycanthrope.setPack(null);
-            lycanthrope.setRank(null);
-            lycanthrope.setDominationFactor(0);
+    public void removeMember(Werewolf werewolf) {
+        if (members.remove(werewolf)) {
+            werewolf.setPack(null);
+            werewolf.setRank(null);
+            werewolf.setDominationFactor(0);
         }
     }
 
     /**
-     * Creates a new hierarchy: the best lycanthropes get the highest ranks (three per rank, from beta),
+     * Creates a new hierarchy: the best werewolves get the highest ranks (three per rank, from beta),
      * then the alpha pair is chosen and the omegas are declared.
      */
-    public void createHierarchy(Collection<Lycanthrope> lycanthropes) {
-        for (Lycanthrope lycanthrope : lycanthropes) {
-            addMember(lycanthrope);
-            lycanthrope.setDominationFactor(0);
+    public void createHierarchy(Collection<Werewolf> werewolves) {
+        for (Werewolf werewolf : werewolves) {
+            addMember(werewolf);
+            werewolf.setDominationFactor(0);
         }
-        List<Lycanthrope> sorted = Sorting.mergeSort(members, Comparator.comparingDouble(Lycanthrope::level).reversed());
+        List<Werewolf> sorted = Sorting.mergeSort(members, Comparator.comparingDouble(Werewolf::level).reversed());
         for (int i = 0; i < sorted.size(); i++) {
             sorted.get(i).setRank(Rank.values()[Math.min(1 + i / 3, Rank.PSI.ordinal())]);
         }
         alphaPair = null;
-        Lycanthrope alphaMale = strongestAdultMale();
+        Werewolf alphaMale = strongestAdultMale();
         if (alphaMale != null) {
             formAlphaPair(alphaMale);
         }
         declareOmegas();
     }
 
-    private Lycanthrope strongestAdultMale() {
-        Lycanthrope best = null;
-        for (Lycanthrope member : members) {
+    private Werewolf strongestAdultMale() {
+        Werewolf best = null;
+        for (Werewolf member : members) {
             if (member.getGender() == Gender.MALE && member.isAdult()
                     && (best == null || member.getStrength() > best.getStrength())) {
                 best = member;
@@ -128,9 +128,9 @@ public class Pack {
         return best;
     }
 
-    private Lycanthrope bestAdultFemale() {
-        Lycanthrope best = null;
-        for (Lycanthrope member : members) {
+    private Werewolf bestAdultFemale() {
+        Werewolf best = null;
+        for (Werewolf member : members) {
             if (member.getGender() == Gender.FEMALE && member.isAdult()
                     && (best == null || member.level() > best.level())) {
                 best = member;
@@ -143,10 +143,10 @@ public class Pack {
      * Forms an alpha pair around a male; the female is the adult female of highest level.
      * The previous pair is dethroned: a dethroned female takes the rank of her former mate.
      */
-    public void formAlphaPair(Lycanthrope alphaMale) {
-        Lycanthrope oldMale = alphaPair == null ? null : alphaPair.male();
-        Lycanthrope oldFemale = alphaPair == null ? null : alphaPair.female();
-        Lycanthrope female = bestAdultFemale();
+    public void formAlphaPair(Werewolf alphaMale) {
+        Werewolf oldMale = alphaPair == null ? null : alphaPair.male();
+        Werewolf oldFemale = alphaPair == null ? null : alphaPair.female();
+        Werewolf female = bestAdultFemale();
         if (female == null) {
             alphaPair = null;
             return;
@@ -157,7 +157,7 @@ public class Pack {
         if (oldMale != null && oldMale != alphaMale && oldMale.getPack() == this && oldMale.getRank() != Rank.ALPHA) {
             dethronedRank = oldMale.getRank();
         }
-        for (Lycanthrope member : members) {
+        for (Werewolf member : members) {
             if (member.getRank() == Rank.ALPHA && member != alphaMale && member != female) {
                 member.setRank(member == oldFemale ? dethronedRank : Rank.BETA);
             }
@@ -174,7 +174,7 @@ public class Pack {
             return;
         }
         boolean maleStillThere = alphaPair != null && alphaPair.male().getPack() == this && alphaPair.male().isAdult();
-        Lycanthrope male = maleStillThere ? alphaPair.male() : strongestAdultMale();
+        Werewolf male = maleStillThere ? alphaPair.male() : strongestAdultMale();
         if (male == null) {
             alphaPair = null;
         } else {
@@ -182,15 +182,13 @@ public class Pack {
         }
     }
 
-
-
     /**
      * The attacker tries to dominate the target. It only tries if it is not young, thinks the target
      * is weaker or equal, and the target is not the alpha female; only adult males challenge the alpha male.
      *
      * @return true if the domination succeeded
      */
-    public boolean tryDominate(Lycanthrope attacker, Lycanthrope target) {
+    public boolean tryDominate(Werewolf attacker, Werewolf target) {
         if (attacker == target || attacker.getPack() != this || target.getPack() != this) {
             return false;
         }
@@ -232,7 +230,7 @@ public class Pack {
 
     private int countWithRank(Gender gender, Rank rank) {
         int count = 0;
-        for (Lycanthrope member : members) {
+        for (Werewolf member : members) {
             if (member.getGender() == gender && member.getRank() == rank) {
                 count++;
             }
@@ -240,16 +238,22 @@ public class Pack {
         return count;
     }
 
+    private static Rank lowerRank(Rank rank) {
+        Rank[] values = Rank.values();
+        int nextIndex = rank.ordinal() + 1;
+        return nextIndex < values.length ? values[nextIndex] : rank;
+    }
+
     /**
-     * Makes lycanthropes whose domination factor is under -3 lose one rank, unless they are the last
+     * Makes werewolves whose domination factor is under -3 lose one rank, unless they are the last
      * of their gender to have this rank (alpha and omega never change this way).
      */
     public void decreaseRanks() {
-        for (Lycanthrope member : members) {
+        for (Werewolf member : members) {
             Rank rank = member.getRank();
             boolean canLose = rank != Rank.ALPHA && rank != Rank.OMEGA && rank != Rank.PSI;
             if (canLose && member.getDominationFactor() < -3 && countWithRank(member.getGender(), rank) > 1) {
-                member.setRank(rank.next());
+                member.setRank(lowerRank(rank));
                 member.setDominationFactor(0);
                 log(member.getName() + " loses a rank: " + rank.getSymbol() + " -> " + member.getRank().getSymbol());
             }
@@ -260,13 +264,13 @@ public class Pack {
     public void declareOmegas() {
         int total = 0;
         int adults = 0;
-        for (Lycanthrope member : members) {
+        for (Werewolf member : members) {
             if (member.isAdult()) {
                 total += member.getStrength();
                 adults++;
             }
         }
-        for (Lycanthrope member : members) {
+        for (Werewolf member : members) {
             if (member.isAdult() && member.getRank() != Rank.ALPHA && member.getStrength() < 0.7 * total / adults) {
                 member.setRank(Rank.OMEGA);
             }
@@ -278,7 +282,7 @@ public class Pack {
         for (int i = 0; i < Math.max(1, members.size() / 2) && members.size() > 1; i++) {
             tryDominate(random().pick(members), random().pick(members));
         }
-        for (Lycanthrope member : new ArrayList<>(members)) {
+        for (Werewolf member : new ArrayList<>(members)) {
             member.relaxDominationFactor();
             if (member.isOmega() && random().chance(0.03)) {
                 member.leavePack();   // sometimes an omega disperses
@@ -289,10 +293,8 @@ public class Pack {
         checkAlphaPair();
     }
 
-
-
     private boolean hasRank(Rank rank) {
-        for (Lycanthrope member : members) {
+        for (Werewolf member : members) {
             if (member.getRank() == rank) {
                 return true;
             }
@@ -307,15 +309,15 @@ public class Pack {
      * @return the pups added to the pack
      * @throws NoAlphaPairException if the pack has no alpha pair
      */
-    public List<Lycanthrope> reproduce() throws NoAlphaPairException {
+    public List<Werewolf> reproduce() throws NoAlphaPairException {
         hasGivenBirth = true;
         if (alphaPair == null) {
             throw new NoAlphaPairException("pack #" + id + " has no alpha pair");
         }
         int room = enclosure.getCapacity() - enclosure.getOccupantCount();
         Rank rank = hasRank(Rank.BETA) ? Rank.GAMMA : Rank.BETA;
-        List<Lycanthrope> added = new ArrayList<>();
-        for (Lycanthrope pup : alphaPair.reproduce(enclosure.getVillage().getFactory(), room)) {
+        List<Werewolf> added = new ArrayList<>();
+        for (Werewolf pup : alphaPair.reproduce(enclosure.getVillage().getFactory(), room)) {
             try {
                 enclosure.getVillage().addCharacter(pup, enclosure);
             } catch (VillageException e) {
