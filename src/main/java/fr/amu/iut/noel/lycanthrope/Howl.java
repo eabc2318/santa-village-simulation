@@ -1,45 +1,14 @@
-package fr.amu.iut.noel.lycanthrope;
+import fr.amu.iut.noel.creatures.Lycanthrope;
 
-public class Howl {
-    private final HowlType type;
-    private final Lycanthrope sender;
-    private final Lycanthrope receiver;
-    private boolean response;
+/**
+ * A howl. Sealed type: only the four howls below exist, so a {@code switch} over a howl
+ * is checked exhaustively by the compiler.
+ */
+public sealed interface Howl permits PackHowl, DominationHowl, SubmissionHowl, AggressionHowl {
 
-    public Howl(HowlType type, Lycanthrope sender, Lycanthrope receiver) {
-        this.type = type;
-        this.sender = sender;
-        this.receiver = receiver;
-        this.response = false;
-    }
+    /** The lycanthrope emitting the howl. */
+    Lycanthrope emitter();
 
-    public HowlType getType() {
-        return type;
-    }
-
-    public Lycanthrope getSender() {
-        return sender;
-    }
-
-    public Lycanthrope getReceiver() {
-        return receiver;
-    }
-
-    public boolean isResponse() {
-        return response;
-    }
-
-    public void display() {
-        System.out.println(this);
-    }
-
-    @Override
-    public String toString() {
-        return "Howl{" +
-                "type=" + type +
-                ", sender=" + sender.getNom() +
-                ", receiver=" + receiver.getNom() +
-                ", response=" + response +
-                '}';
-    }
+    /** Human readable description. */
+    String describe();
 }
