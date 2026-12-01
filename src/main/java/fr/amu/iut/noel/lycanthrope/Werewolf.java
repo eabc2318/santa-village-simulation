@@ -1,15 +1,6 @@
-package werewolves.model;
+package fr.amu.iut.noel.lycanthrope;
 
 import java.util.Optional;
-import werewolves.colony.Enclosure;
-import werewolves.colony.Pack;
-import werewolves.howl.AggressionHowl;
-import werewolves.howl.DominationHowl;
-import werewolves.howl.Howl;
-import werewolves.howl.HowlListener;
-import werewolves.howl.PackHowl;
-import werewolves.howl.SubmissionHowl;
-
 
 /** A werewolf: member of a pack, or loner. */
 public class Werewolf extends Creature implements HowlListener {
@@ -33,8 +24,6 @@ public class Werewolf extends Creature implements HowlListener {
         this.random = random;
         this.levelStrategy = levelStrategy;
     }
-
-
 
     public double getImpetuosity() {
         return impetuosity;
@@ -80,6 +69,14 @@ public class Werewolf extends Creature implements HowlListener {
         return rank == Rank.OMEGA;
     }
 
+    public boolean isYoung() {
+        return getAgeCategory() == AgeCategory.YOUNG;
+    }
+
+    public boolean isAdult() {
+        return getAgeCategory() == AgeCategory.ADULT;
+    }
+
     /** Subjective quality of this werewolf (age, strength, domination factor and rank). */
     public double level() {
         return levelStrategy.levelOf(this);
@@ -94,8 +91,6 @@ public class Werewolf extends Creature implements HowlListener {
     public double departureProbability() {
         return Math.max(0.05, 0.5 - level() / 100.0);
     }
-
-
 
     @Override
     public String describe() {
@@ -124,23 +119,23 @@ public class Werewolf extends Creature implements HowlListener {
     /**
      * Reacts to a howl. Only pack howls that are not replies call for an answer: members of the
      * same pack always answer, other packs answer with a probability of 30 %.
-     * The sealed {@link Howl} type makes this {@code switch} exhaustive.
      */
     @Override
     public void onHowl(Howl howl) {
         if (!canHear() || howl.emitter() == this) {
             return;
         }
-        switch (howl) {
-            case PackHowl packHowl -> {
-                if (!packHowl.reply() && pack != null
-                        && (pack == packHowl.emitter().getPack() || random.chance(0.3))) {
-                    howl(new PackHowl(this, true));
-                }
+        if (howl instanceof PackHowl packHowl) {
+            if (!packHowl.reply() && pack != null
+                    && (pack == packHowl.emitter().getPack() || random.chance(0.3))) {
+                howl(new PackHowl(this, true));
             }
-            case DominationHowl ignored -> { /* the reaction is decided by the pack */ }
-            case SubmissionHowl ignored -> { /* nothing to answer */ }
-            case AggressionHowl ignored -> { /* nothing to answer */ }
+        } else if (howl instanceof DominationHowl) {
+            /* the reaction is decided by the pack */
+        } else if (howl instanceof SubmissionHowl) {
+            /* nothing to answer */
+        } else if (howl instanceof AggressionHowl) {
+            /* nothing to answer */
         }
     }
 
