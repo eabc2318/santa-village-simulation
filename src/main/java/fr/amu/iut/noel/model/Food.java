@@ -1,29 +1,37 @@
 package fr.amu.iut.noel.model;
 
+/**
+ * Represents a food item in Santa's Village.
+ *
+ * @author Audren Metery-Drouin
+ */
 public class Food {
-    // Privates variables
-    private String name;
-    private int nutritionValue;
+    private final FoodType type;
 
-    // Constructor
-    public Food(String name, int nutritionValue) {
-        this.name = name;
-        this.nutritionValue = nutritionValue;
+    /**
+     * Constructs a new {@code Food} item of the given type.
+     *
+     * @param type the type of food
+     */
+    public Food(FoodType type) {
+        this.type = type;
     }
 
-    // Getters
-    public String getName() {
-        return name;
+    /**
+     * Returns the type of this food item.
+     *
+     * @return the food type
+     */
+    public FoodType getType() {
+        return type;
     }
+
+    /**
+     * Returns the nutritional value of this food item.
+     *
+     * @return the nutritional value
+     */
     public int getNutritionValue() {
-        return nutritionValue;
-    }
-
-    // Setters
-    public void setName(String name) {
-        this.name = name;
-    }
-    public void setNutritionValue(int nutritionValue) {
-        this.nutritionValue = nutritionValue;
+        return type.getNutritionalValue();
     }
 }
