@@ -1,6 +1,9 @@
 package fr.amu.iut.noel.lycanthrope;
 
 import java.util.Optional;
+import java.util.concurrent.ThreadLocalRandom;
+import fr.amu.iut.noel.model.Creature;
+import fr.amu.iut.noel.model.Gender;
 
 /** A werewolf: member of a pack, or loner. */
 public class Werewolf extends Creature implements HowlListener {
@@ -8,21 +11,46 @@ public class Werewolf extends Creature implements HowlListener {
     public static final int MAX_FACTOR = 10;
 
     private final double impetuosity;       // in [0, 0.5]
-    private final GameRandom random;
     private final LevelStrategy levelStrategy;
+    private int strength;
     private int dominationFactor;           // dominations performed - dominations suffered
     private Rank rank;                      // null for a loner
     private Pack pack;                      // null for a loner
-    private Enclosure enclosure;
 
-    /** Creates a werewolf (normally through {@code WerewolfFactory}). */
-    public Werewolf(String name, Sex sex, int ageYears, int strength, double impetuosity,
-                    Enclosure enclosure, GameRandom random, LevelStrategy levelStrategy) {
-        super(name, sex, ageYears, strength);
+    public Werewolf(String name, Gender gender, int ageYears, int strength,
+                    double impetuosity, LevelStrategy levelStrategy) {
+        super(name, gender, ageYears);
+        this.strength = strength;
         this.impetuosity = impetuosity;
-        this.enclosure = enclosure;
-        this.random = random;
         this.levelStrategy = levelStrategy;
+    }
+
+    public int getStrength() {
+        return strength;
+    }
+
+    public void setStrength(int strength) {
+        this.strength = strength;
+    }
+
+    public int getAgeYears() {
+        return getAge();
+    }
+
+    public void incrementAge() {
+        setAge(getAge() + 1);
+    }
+
+    public AgeCategory getAgeCategory() {
+        return AgeCategory.fromAge(getAge());
+    }
+
+    public boolean isYoung() {
+        return getAgeCategory() == AgeCategory.YOUNG;
+    }
+
+    public boolean isAdult() {
+        return getAgeCategory() == AgeCategory.ADULT;
     }
 
     public double getImpetuosity() {
@@ -53,28 +81,12 @@ public class Werewolf extends Creature implements HowlListener {
         this.pack = pack;
     }
 
-    public Enclosure getEnclosure() {
-        return enclosure;
-    }
-
-    public void setEnclosure(Enclosure enclosure) {
-        this.enclosure = enclosure;
-    }
-
     public boolean isLoner() {
         return pack == null;
     }
 
     public boolean isOmega() {
         return rank == Rank.OMEGA;
-    }
-
-    public boolean isYoung() {
-        return getAgeCategory() == AgeCategory.YOUNG;
-    }
-
-    public boolean isAdult() {
-        return getAgeCategory() == AgeCategory.ADULT;
     }
 
     /** Subjective quality of this werewolf (age, strength, domination factor and rank). */
@@ -87,28 +99,26 @@ public class Werewolf extends Creature implements HowlListener {
         return target.getStrength() <= getStrength() * (1 + impetuosity);
     }
 
-    /** Probability to leave the enclosure for good when turning into a human (lower level, higher risk). */
+    /** Probability to leave the pack for good when turning into a human (lower level, higher risk). */
     public double departureProbability() {
         return Math.max(0.05, 0.5 - level() / 100.0);
     }
 
-    @Override
     public String describe() {
         return String.format("%-9s %s %-5s %2d y | strength %2d | factor %+d | rank %s | level %.1f",
-                getName(), getSex().getSymbol(), getAgeCategory().getLabel(), getAgeYears(), getStrength(),
+                getName(), getGender(), getAgeCategory().getLabel(), getAgeYears(), getStrength(),
                 dominationFactor, rank == null ? "loner" : String.valueOf(rank.getSymbol()), level());
     }
 
-    /**
-     * Howls: the howl is broadcast to the whole colony.
-     *
-     * @throws IllegalArgumentException if this werewolf is not the emitter of the howl
-     */
     public void howl(Howl howl) {
         if (howl.emitter() != this) {
             throw new IllegalArgumentException("a werewolf can only emit its own howls");
         }
-        enclosure.getColony().broadcast(howl);
+        if (pack != null) {
+            for (Werewolf member : pack.getMembers()) {
+                member.onHowl(howl);
+            }
+        }
     }
 
     /** Whether this werewolf is able to hear howls (a young one is not). */
@@ -116,10 +126,6 @@ public class Werewolf extends Creature implements HowlListener {
         return getAgeCategory() != AgeCategory.YOUNG;
     }
 
-    /**
-     * Reacts to a howl. Only pack howls that are not replies call for an answer: members of the
-     * same pack always answer, other packs answer with a probability of 30 %.
-     */
     @Override
     public void onHowl(Howl howl) {
         if (!canHear() || howl.emitter() == this) {
@@ -127,7 +133,7 @@ public class Werewolf extends Creature implements HowlListener {
         }
         if (howl instanceof PackHowl packHowl) {
             if (!packHowl.reply() && pack != null
-                    && (pack == packHowl.emitter().getPack() || random.chance(0.3))) {
+                    && (pack == packHowl.emitter().getPack() || ThreadLocalRandom.current().nextDouble() < 0.3)) {
                 howl(new PackHowl(this, true));
             }
         } else if (howl instanceof DominationHowl) {
@@ -144,47 +150,17 @@ public class Werewolf extends Creature implements HowlListener {
         if (pack == null) {
             return;
         }
-        enclosure.getColony().log(getName() + " leaves the pack and becomes a loner.");
         pack.removeMember(this);
-        enclosure.addLoner(this);
     }
 
-    /**
-     * Moves a loner to another enclosure.
-     *
-     * @throws IllegalStateException if this werewolf belongs to a pack
-     */
-    public void moveTo(Enclosure target) {
-        if (pack != null) {
-            throw new IllegalStateException(getName() + " belongs to a pack and cannot be moved alone");
-        }
-        if (target == enclosure) {
-            return;
-        }
-        enclosure.removeLoner(this);
-        target.addLoner(this);
-        enclosure = target;
-        enclosure.getColony().log(getName() + " (loner) moves to enclosure " + target.getName() + ".");
-    }
-
-    /**
-     * Turns into a human. Depending on its level it may leave the pack and the enclosure for good
-     * (equivalent to a death).
-     *
-     * @return the human if the werewolf left, empty if it turned back into a wolf
-     */
-    public Optional<Human> transformIntoHuman() {
-        if (!random.chance(departureProbability())) {
-            enclosure.getColony().log(getName() + " turns into a human, then back into a wolf.");
+    public Optional<Creature> transformIntoHuman() {
+        if (ThreadLocalRandom.current().nextDouble() >= departureProbability()) {
             return Optional.empty();
         }
-        enclosure.getColony().log(getName() + " turns into a human and leaves the enclosure for good.");
         if (pack != null) {
             pack.removeMember(this);
-        } else {
-            enclosure.removeLoner(this);
         }
-        return Optional.of(new Human(this));
+        return Optional.empty();
     }
 
     /** Ages by one year: strength grows while young, decreases when old. */
@@ -197,13 +173,13 @@ public class Werewolf extends Creature implements HowlListener {
             setStrength(getStrength() - 1);
         }
         if (before != getAgeCategory()) {
-            enclosure.getColony().log(getName() + " is now " + getAgeCategory().getLabel() + ".");
+            // transition handled by caller/village if needed
         }
     }
 
     /** The domination factor slowly goes back to 0. */
     public void relaxDominationFactor() {
-        if (dominationFactor != 0 && random.chance(0.5)) {
+        if (dominationFactor != 0 && ThreadLocalRandom.current().nextBoolean()) {
             setDominationFactor(dominationFactor - Integer.signum(dominationFactor));
         }
     }

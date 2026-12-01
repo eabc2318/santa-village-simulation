@@ -5,14 +5,16 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicInteger;
-import fr.amu.iut.noel.building.Enclosure;
+import fr.amu.iut.noel.building.Building;
+import fr.amu.iut.noel.exception.BuildingFullException;
+import fr.amu.iut.noel.exception.InvalidBuildingAccessException;
 import fr.amu.iut.noel.exception.NoAlphaPairException;
-import fr.amu.iut.noel.exception.VillageException;
 import fr.amu.iut.noel.model.Gender;
 
 /**
- * A pack of werewolves living in an enclosure (at most one pack per enclosure), with a strict
+ * A pack of werewolves living in a building (at most one pack per building), with a strict
  * hierarchy led by an alpha pair.
  */
 public class Pack {
@@ -20,19 +22,26 @@ public class Pack {
     private static final AtomicInteger COUNTER = new AtomicInteger(0);
 
     private final int id = COUNTER.incrementAndGet();
-    private final Enclosure enclosure;
+    private final Building building;
+    private final LevelStrategy levelStrategy;
     private final List<Werewolf> members = new ArrayList<>();
     private AlphaPair alphaPair;
     private boolean hasGivenBirth;   // a litter was born during the current mating season
 
-    /** Creates an empty pack living in the enclosure. */
-    public Pack(Enclosure enclosure) {
-        this.enclosure = enclosure;
+    /** Creates an empty pack living in the building. */
+    public Pack(Building building) {
+        this(building, new DefaultLevelStrategy());
     }
 
-    /** Returns the enclosure of the pack. */
-    public Enclosure getEnclosure() {
-        return enclosure;
+    /** Creates an empty pack living in the building with a custom level strategy. */
+    public Pack(Building building, LevelStrategy levelStrategy) {
+        this.building = building;
+        this.levelStrategy = levelStrategy;
+    }
+
+    /** Returns the building of the pack. */
+    public Building getBuilding() {
+        return building;
     }
 
     /** Returns the alpha pair (null if there is none). */
@@ -55,12 +64,13 @@ public class Pack {
         hasGivenBirth = value;
     }
 
-    private GameRandom random() {
-        return enclosure.getVillage().getRandom();
+    private void log(String message) {
+        System.out.println("[Pack #" + id + "] " + message);
     }
 
-    private void log(String message) {
-        enclosure.getVillage().log(message);
+    private Werewolf pickRandomMember() {
+        int index = ThreadLocalRandom.current().nextInt(members.size());
+        return members.get(index);
     }
 
     /** Describes the pack in one line. */
@@ -71,25 +81,36 @@ public class Pack {
 
     /** Describes every member, sorted by rank. */
     public String describeMembers() {
+        List<Werewolf> sorted = new ArrayList<>(members);
+        sorted.sort(Comparator.comparing(Werewolf::getRank, Comparator.nullsLast(Comparator.naturalOrder())));
         StringBuilder text = new StringBuilder();
-        for (Werewolf member : Sorting.mergeSort(members, Comparator.comparing(Werewolf::getRank))) {
+        for (Werewolf member : sorted) {
             text.append("   ").append(member.describe()).append(System.lineSeparator());
         }
         return text.toString();
     }
 
-    /** Adds a werewolf present in the enclosure to the pack. */
+    /** Adds a werewolf to the pack (and to the building if not already inside). */
     public void addMember(Werewolf werewolf) {
-        if (werewolf.getLocation() != enclosure) {
-            throw new IllegalArgumentException(werewolf.getName() + " is not in " + enclosure.getName());
+        if (!members.contains(werewolf)) {
+            if (building != null && !building.getOccupants().contains(werewolf)) {
+                try {
+                    building.addOccupant(werewolf);
+                } catch (BuildingFullException | InvalidBuildingAccessException e) {
+                    throw new IllegalStateException("Cannot add " + werewolf.getName() + " to building: " + e.getMessage(), e);
+                }
+            }
+            members.add(werewolf);
+            werewolf.setPack(this);
         }
-        members.add(werewolf);
-        werewolf.setPack(this);
     }
 
     /** Removes a member: it becomes a loner without rank. */
     public void removeMember(Werewolf werewolf) {
         if (members.remove(werewolf)) {
+            if (building != null) {
+                building.removeOccupant(werewolf);
+            }
             werewolf.setPack(null);
             werewolf.setRank(null);
             werewolf.setDominationFactor(0);
@@ -105,7 +126,8 @@ public class Pack {
             addMember(werewolf);
             werewolf.setDominationFactor(0);
         }
-        List<Werewolf> sorted = Sorting.mergeSort(members, Comparator.comparingDouble(Werewolf::level).reversed());
+        List<Werewolf> sorted = new ArrayList<>(members);
+        sorted.sort(Comparator.comparingDouble(Werewolf::level).reversed());
         for (int i = 0; i < sorted.size(); i++) {
             sorted.get(i).setRank(Rank.values()[Math.min(1 + i / 3, Rank.PSI.ordinal())]);
         }
@@ -210,7 +232,7 @@ public class Pack {
             }
             attacker.setDominationFactor(attacker.getDominationFactor() + 1);
             target.setDominationFactor(target.getDominationFactor() - 1);
-            if (target.getRank().dominates(attacker.getRank())) {   // they swap their ranks
+            if (target.getRank() != null && attacker.getRank() != null && target.getRank().dominates(attacker.getRank())) {
                 Rank rank = attacker.getRank();
                 attacker.setRank(target.getRank());
                 target.setRank(rank);
@@ -222,7 +244,7 @@ public class Pack {
         }
         target.howl(new AggressionHowl(target, attacker));
         attacker.setDominationFactor(attacker.getDominationFactor() - 1);
-        if (alphaMale && random().chance(0.5)) {
+        if (alphaMale && ThreadLocalRandom.current().nextDouble() < 0.5) {
             attacker.leavePack();   // the unlucky challenger disperses
         }
         return false;
@@ -251,7 +273,7 @@ public class Pack {
     public void decreaseRanks() {
         for (Werewolf member : members) {
             Rank rank = member.getRank();
-            boolean canLose = rank != Rank.ALPHA && rank != Rank.OMEGA && rank != Rank.PSI;
+            boolean canLose = rank != null && rank != Rank.ALPHA && rank != Rank.OMEGA && rank != Rank.PSI;
             if (canLose && member.getDominationFactor() < -3 && countWithRank(member.getGender(), rank) > 1) {
                 member.setRank(lowerRank(rank));
                 member.setDominationFactor(0);
@@ -270,8 +292,12 @@ public class Pack {
                 adults++;
             }
         }
+        if (adults == 0) {
+            return;
+        }
+        double threshold = 0.7 * total / adults;
         for (Werewolf member : members) {
-            if (member.isAdult() && member.getRank() != Rank.ALPHA && member.getStrength() < 0.7 * total / adults) {
+            if (member.isAdult() && member.getRank() != Rank.ALPHA && member.getStrength() < threshold) {
                 member.setRank(Rank.OMEGA);
             }
         }
@@ -280,11 +306,11 @@ public class Pack {
     /** One natural evolution of the hierarchy (done once a day). */
     public void evolve() {
         for (int i = 0; i < Math.max(1, members.size() / 2) && members.size() > 1; i++) {
-            tryDominate(random().pick(members), random().pick(members));
+            tryDominate(pickRandomMember(), pickRandomMember());
         }
         for (Werewolf member : new ArrayList<>(members)) {
             member.relaxDominationFactor();
-            if (member.isOmega() && random().chance(0.03)) {
+            if (member.isOmega() && ThreadLocalRandom.current().nextDouble() < 0.03) {
                 member.leavePack();   // sometimes an omega disperses
             }
         }
@@ -304,7 +330,7 @@ public class Pack {
 
     /**
      * The alpha pair reproduces. The pups are gamma (beta if the pack has no beta yet) and are placed
-     * in the enclosure while there is room.
+     * in the building while there is room.
      *
      * @return the pups added to the pack
      * @throws NoAlphaPairException if the pack has no alpha pair
@@ -314,16 +340,15 @@ public class Pack {
         if (alphaPair == null) {
             throw new NoAlphaPairException("pack #" + id + " has no alpha pair");
         }
-        int room = enclosure.getCapacity() - enclosure.getOccupantCount();
+        int room = building != null ? Math.max(0, building.getCapacity() - building.getOccupantCount()) : Integer.MAX_VALUE;
         Rank rank = hasRank(Rank.BETA) ? Rank.GAMMA : Rank.BETA;
         List<Werewolf> added = new ArrayList<>();
-        for (Werewolf pup : alphaPair.reproduce(enclosure.getVillage().getFactory(), room)) {
+        for (Werewolf pup : alphaPair.reproduce(levelStrategy, room)) {
             try {
-                enclosure.getVillage().addCharacter(pup, enclosure);
-            } catch (VillageException e) {
-                break;   // the village is full: no more pups
+                addMember(pup);
+            } catch (IllegalStateException e) {
+                break;   // the building is full: no more pups
             }
-            addMember(pup);
             pup.setRank(rank);
             added.add(pup);
         }

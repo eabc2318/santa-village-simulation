@@ -1,33 +1,32 @@
 package fr.amu.iut.noel.lycanthrope;
 
 import java.util.Objects;
-import fr.amu.iut.noel.creatures.Lycanthrope;
 
 /**
  * Howl expressing aggressiveness, in answer to a domination howl or towards an omega.
  */
 public class AggressionHowl implements Howl {
 
-    private final Lycanthrope emitter;
-    private final Lycanthrope target;
+    private final Werewolf emitter;
+    private final Werewolf target;
 
     /**
      * Creates an aggression howl.
      *
-     * @param emitter the lycanthrope howling
-     * @param target  the lycanthrope the howl is aimed at
+     * @param emitter the werewolf howling
+     * @param target  the werewolf the howl is aimed at
      */
-    public AggressionHowl(Lycanthrope emitter, Lycanthrope target) {
+    public AggressionHowl(Werewolf emitter, Werewolf target) {
         this.emitter = emitter;
         this.target = target;
     }
 
     @Override
-    public Lycanthrope emitter() {
+    public Werewolf emitter() {
         return emitter;
     }
 
-    public Lycanthrope target() {
+    public Werewolf target() {
         return target;
     }
 

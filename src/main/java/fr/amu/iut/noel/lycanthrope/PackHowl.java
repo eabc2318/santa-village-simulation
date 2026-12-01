@@ -1,28 +1,28 @@
 package fr.amu.iut.noel.lycanthrope;
 
 import java.util.Objects;
-import fr.amu.iut.noel.creatures.Lycanthrope;
 
 /**
  * Howl expressing belonging to a pack.
  */
 public class PackHowl implements Howl {
 
-    private final Lycanthrope emitter;
+    private final Werewolf emitter;
     private final boolean reply;
 
     /**
      * Creates a pack howl.
      *
-     * @param emitter the lycanthrope howling
+     * @param emitter the werewolf howling
      * @param reply   true if it answers another pack howl (an answer triggers no other answer)
      */
-    public PackHowl(Lycanthrope emitter, boolean reply) {
+    public PackHowl(Werewolf emitter, boolean reply) {
         this.emitter = emitter;
         this.reply = reply;
     }
 
-    public Lycanthrope emitter() {
+    @Override
+    public Werewolf emitter() {
         return emitter;
     }
 

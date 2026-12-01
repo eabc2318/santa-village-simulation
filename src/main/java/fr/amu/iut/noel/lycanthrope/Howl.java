@@ -1,12 +1,12 @@
-import fr.amu.iut.noel.creatures.Lycanthrope;
+package fr.amu.iut.noel.lycanthrope;
 
 /**
- * A howl emitted by a lycanthrope.
+ * A howl emitted by a werewolf.
  */
 public interface Howl {
 
-    /** The lycanthrope emitting the howl. */
-    Lycanthrope emitter();
+    /** The werewolf emitting the howl. */
+    Werewolf emitter();
 
     /** Human readable description. */
     String describe();
