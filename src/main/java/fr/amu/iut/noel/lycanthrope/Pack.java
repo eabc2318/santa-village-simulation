@@ -16,7 +16,7 @@ import fr.amu.iut.noel.model.Gender;
  * hierarchy led by an alpha pair.
  */
 public class Pack {
-    private static final AtomicInteger COUNTER = new AtomicInteger();
+    
 
     private final int id = COUNTER.incrementAndGet();
     private final Enclosure enclosure;
