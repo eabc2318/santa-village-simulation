@@ -79,7 +79,8 @@ public class Simulation {
             year+=1;
         }
 
-        // jsp
+        // Display date
+        System.out.println("Date actuelle: " + day + "/" + month + "/" + year);
         
     }
 
