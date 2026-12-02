@@ -19,7 +19,7 @@ public class Simulation {
     /**
      * Allows to display all the actors currently in the simulation
      */
-    public static void display_actors() {
+    public static void displayActors() {
         System.out.println("Acteurs actuelles dans la simulation:");
         int creature_count = 0;
         int humanoid_count = 0;
@@ -39,14 +39,14 @@ public class Simulation {
     /**
      * Allows to initialize every building of the village in the simulation
      */
-    public static void init_buildings() {
+    public static void initBuildings() {
 
     }
 
     /**
      * Allows to initialize every actors of the village in the simulation
      */
-    public static void init_actors() {
+    public static void initActors() {
         Actor ewanPrankeur = new PranksterImp("Ewan", Gender.MALE, 19);
         Actor thomasLycanthrope = new Lycanthrope("Thomas", Gender.MALE, 19);
 
@@ -57,17 +57,17 @@ public class Simulation {
     /**
      * Allows to call all of the init methods for the different parts of the simulation
      */
-    public static void init_simulation() {
+    public static void initSimulation() {
         // Initializing buildings
-        init_buildings();
+        initBuildings();
         // Initializing actors
-        init_actors();
+        initActors();
     }
 
     /**
      * Allows to make the simulation move from a single step
      */
-    public static void step_simulation() {
+    public static void stepSimulation() {
         // Change time
         day+=1;
         if (day > 30) {
@@ -90,13 +90,13 @@ public class Simulation {
      */
     public static void main(String[]args) {
         // Init
-        init_simulation();
+        initSimulation();
         // Run the simulation for n steps
         int n = 10;
         for (int i=1; i < n; i++) {
-            step_simulation();
+            stepSimulation();
         }
         // Display
-        display_actors();
+        displayActors();
     }
 }
