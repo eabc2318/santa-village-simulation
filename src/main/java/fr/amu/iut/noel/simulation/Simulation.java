@@ -68,7 +68,19 @@ public class Simulation {
      * Allows to make the simulation move from a single step
      */
     public static void step_simulation() {
+        // Change time
+        day+=1;
+        if (day > 30) {
+            day = 1;
+            month+=1;
+        }
+        if (month > 12) {
+            month = 1;
+            year+=1;
+        }
 
+        // jsp
+        
     }
 
     /**
