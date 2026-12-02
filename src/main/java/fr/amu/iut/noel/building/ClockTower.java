@@ -1,6 +1,6 @@
 package fr.amu.iut.noel.building;
 
-import fr.amu.iut.noel.model.Character;
+import fr.amu.iut.noel.model.Actor;
 
 /**
  * Singleton representing the Clock Tower, a unique building without occupants
@@ -32,7 +32,7 @@ public final class ClockTower extends Building {
     }
 
     @Override
-    public boolean canAccept(Character character) {
+    public boolean canAccept(Actor character) {
         return false;
     }
 
