@@ -3,9 +3,13 @@ package fr.amu.iut.noel.simulation;
 import fr.amu.iut.noel.model.*;
 import fr.amu.iut.noel.character.*;
 import fr.amu.iut.noel.creatures.*;
+import fr.amu.iut.noel.exception.VillageException;
+import fr.amu.iut.noel.building.*;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import java.util.Scanner;  // Import the Scanner class
 
 public class Simulation {
     private static int day = 27;
@@ -15,6 +19,7 @@ public class Simulation {
     // private SantaClaus santa = new SantaClaus();
     // private Building[] buildings = ;
     private static List<Actor> actors = new ArrayList<>();
+    private static final SantaVillage village = new SantaVillage(1000.0, 100);
 
     /**
      * Allows to display all the actors currently in the simulation
@@ -31,6 +36,7 @@ public class Simulation {
             } else {
                 System.out.println(actor.getClass());
             }
+            System.out.println(actor);
         }
         System.out.println("Il y a: " + creatureCount + " creatures");
         System.out.println("Il y a: " + humanoidCount + " humanoïdes");
@@ -40,7 +46,35 @@ public class Simulation {
      * Allows to initialize every building of the village in the simulation
      */
     public static void initBuildings() {
+        try {
+            // Batîments uniques
+            village.addBuilding(SantaHouse.getInstance()); // Une seule maison du père noêl
+            village.addBuilding(ClockTower.getInstance()); // Une seule tour de l'horloge
 
+            // Chalets (Dortoirs)
+
+            // Enclos
+
+            // Confiseries
+
+            // Ateliers
+
+            // Bureaux de poste
+
+            // Ecoles
+
+            // Boutiques
+
+            // Aires de jeux
+
+            // Réserves
+
+            // Autres
+
+        }
+        catch (VillageException exception) {
+            System.out.println("Erreur lors de l'ajout du bâtiment: " + exception.getMessage());
+        }
     }
 
     /**
@@ -62,6 +96,51 @@ public class Simulation {
         initBuildings();
         // Initializing actors
         initActors();
+    }
+
+    /**
+     * Allows the user to control the action of Santa Claus to: Examine a building / Request a review / Transfer a character
+     */
+    public static void santaOrder() {
+        try {
+            Scanner terminalScanner = new Scanner(System.in);  // Create a Scanner object
+
+            System.out.println("What do you wish to do M. Santa Claus?");
+            System.out.println("1 - Examine a building");
+            System.out.println("2 - Request a review for a building");
+            System.out.println("3 - Transfer a character between buildings");
+            System.out.println("4 - Go to next day (resume simulation for a day)");
+
+            Integer choosedOption = Integer.parseInt(terminalScanner.nextLine());
+            terminalScanner.close();
+
+            switch (choosedOption) {
+                case 1:
+                    System.out.println("Examining building..");
+                    // TODO: 
+
+                    break;
+                case 2:
+                    System.out.println("Requesting review..");
+                    // TODO: 
+
+                    break;
+                case 3:
+                    System.out.println("Transferring character..");
+                    // TODO: 
+
+                    break;
+                case 4:
+                    System.out.println("Resuming simulation..");
+                    break;
+                default:
+                    throw new Exception("Invalid user choice");
+            }
+        }
+        catch (Exception exception) {
+            System.err.println(exception.getMessage());
+            santaOrder();
+        }
     }
 
     /**
@@ -94,6 +173,9 @@ public class Simulation {
         // Run the simulation for n steps
         int n = 10;
         for (int i=1; i < n; i++) {
+            // Santa Claus actions
+            santaOrder();
+            // Step
             stepSimulation();
         }
         // Display
