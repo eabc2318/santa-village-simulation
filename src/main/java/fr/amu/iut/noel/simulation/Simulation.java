@@ -21,19 +21,19 @@ public class Simulation {
      */
     public static void displayActors() {
         System.out.println("Acteurs actuelles dans la simulation:");
-        int creature_count = 0;
-        int humanoid_count = 0;
+        int creatureCount = 0;
+        int humanoidCount = 0;
         for (Actor actor : actors) {
             if (actor instanceof Creature) {
-                creature_count+=1;
+                creatureCount+=1;
             } else if (actor instanceof Humanoid) {
-                humanoid_count+=1;
+                humanoidCount+=1;
             } else {
                 System.out.println(actor.getClass());
             }
         }
-        System.out.println("Il y a: " + creature_count + " creatures");
-        System.out.println("Il y a: " + humanoid_count + " humanoïdes");
+        System.out.println("Il y a: " + creatureCount + " creatures");
+        System.out.println("Il y a: " + humanoidCount + " humanoïdes");
     }
 
     /**
@@ -100,3 +100,4 @@ public class Simulation {
         displayActors();
     }
 }
+
