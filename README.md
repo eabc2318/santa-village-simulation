@@ -22,6 +22,13 @@ mvn test
 
 # Generate the Javadoc
 mvn javadoc:javadoc
+
+# Run Checkstyle
+mvn checkstyle:check
+
+# Build the executable JAR
+mvn package
+java -jar target/village-pere-noel-1.0.0-SNAPSHOT.jar
 ```
 
 ### Viewing Generated Reports (in `target/`)
@@ -40,17 +47,21 @@ xdg-open target/reports/apidocs/index.html
 
 ```text
 villageperenoel/
-├── .github/workflows/ci.yml              # GitHub Actions CI pipeline (main & dev)
-├── pom.xml                               # Maven configuration, Java 21, JUnit 5, JaCoCo, Javadoc
+├── .github/
+│   ├── ISSUE_TEMPLATE/                   # GitHub issue templates (bug, feature)
+│   ├── PULL_REQUEST_TEMPLATE.md          # GitHub pull request template
+│   └── workflows/ci.yml                  # GitHub Actions CI/CD pipeline (main & dev)
+├── docs/                                 # Project documentation (conception, manual, closure, sources)
+├── pom.xml                               # Maven configuration, Java 21, JUnit 5, JaCoCo, Javadoc, Checkstyle
 ├── src/
 │   ├── main/java/fr/amu/iut/noel/
-│   │   ├── building/                     # Buildings (Building, Dormitory, Enclosure, etc.)
+│   │   ├── building/                     # Buildings (Building, SantaHouse, ClockTower, etc.)
 │   │   ├── character/                    # Characters (Humanoids)
 │   │   ├── creatures/                    # Creatures (Reindeer, LivingSnowman, NorthSpirit, Lycanthrope)
 │   │   ├── exception/                    # Custom business exceptions
 │   │   ├── interfaces/                   # Behavioral interfaces (Entertainable, Worker)
 │   │   ├── lycanthrope/                  # Lycanthrope colony (packs, ranks, howls)
-│   │   ├── model/                        # Core model (Character, Food, Gender, enums...)
+│   │   ├── model/                        # Core model (SantaVillage, SantaClaus, enums...)
 │   │   ├── simulation/                   # Time loops, random events, threads
 │   │   └── ui/                           # User interface (CLI / JavaFX)
 │   └── test/java/fr/amu/iut/noel/        # JUnit 5 unit tests
