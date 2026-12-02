@@ -108,7 +108,7 @@ public final class SantaClaus {
      * @throws BuildingFullException          if the destination building is full
      * @throws InvalidBuildingAccessException if the character is not allowed in the destination building
      */
-    public void transferCharacter(Character character, Building from, Building to)
+    public void transferCharacter(Actor character, Building from, Building to)
             throws ActionLimitExceededException, BuildingFullException, InvalidBuildingAccessException {
         consumeAction();
         from.removeOccupant(character);
