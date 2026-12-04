@@ -2,7 +2,9 @@ package fr.amu.iut.noel.simulation;
 
 import fr.amu.iut.noel.model.*;
 import fr.amu.iut.noel.character.*;
-import fr.amu.iut.noel.creatures.*;
+import fr.amu.iut.noel.lycanthrope.DefaultLevelStrategy;
+import fr.amu.iut.noel.lycanthrope.LevelStrategy;
+import fr.amu.iut.noel.lycanthrope.Werewolf;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,7 +50,9 @@ public class Simulation {
      */
     public static void initActors() {
         Actor ewanPrankeur = new PranksterImp("Ewan", Gender.MALE, 19);
-        Actor thomasLycanthrope = new Lycanthrope("Thomas", Gender.MALE, 19);
+
+        LevelStrategy level = new DefaultLevelStrategy();
+        Actor thomasLycanthrope = new Werewolf("Thomas", Gender.MALE, 19, 9, 0.25, level);
 
         actors.add(ewanPrankeur);
         actors.add(thomasLycanthrope);
