@@ -11,8 +11,9 @@ import fr.amu.iut.noel.lycanthrope.Werewolf;
 
 import java.util.ArrayList;
 import java.util.List;
-
+import java.util.Random;
 import java.util.Scanner;  // Import the Scanner class
+import java.util.random.RandomGenerator;
 
 public class Simulation {
     private static int day = 27;
@@ -23,6 +24,15 @@ public class Simulation {
     // private Building[] buildings = ;
     private static List<Actor> actors = new ArrayList<>();
     private static final SantaVillage village = new SantaVillage(1000.0, 100);
+
+    private static Random generator = Random.from(RandomGenerator.getDefault());
+
+    /**
+     * Allows to randomly get a number between a min and max value
+     */
+    private static int getRandomInt(int min, int max) {
+        return min+generator.nextInt()% Float.floatToRawIntBits(max-min);
+    }
 
     /**
      * Allows to display all the actors currently in the simulation
@@ -51,24 +61,60 @@ public class Simulation {
     public static void initBuildings() {
         try {
             // Batîments uniques
-            village.addBuilding(SantaHouse.getInstance()); // Une seule maison du père noêl
-            village.addBuilding(ClockTower.getInstance()); // Une seule tour de l'horloge
+            village.addBuilding(SantaHouse.getInstance()); // Only one Santa House
+            village.addBuilding(ClockTower.getInstance()); // Only one ClockTower
 
             // Chalets (Dortoirs)
+            for (int i=0; i < 3; i = i+1) { // 3 Chalets
+
+            }
 
             // Enclos
+            for (int i=0; i < 4; i = i+1) { // 4 Enclots (One for each creature)
+                
+            }
 
-            // Confiseries
+            // Confectionery
+            for (int i=0; i < 2; i = i+1) { // 2 Confectionery
+                int area = getRandomInt(50, 100);
+                int capacity = getRandomInt(6, 10);
+                village.addBuilding(new Confectionery(area, capacity));
+            }
 
-            // Ateliers
+            // Workshop
+            for (int i=0; i < 2; i = i+1) { // 2 Workshop
+                int area = getRandomInt(60, 150);
+                int capacity = getRandomInt(7, 13);
+                village.addBuilding(new Workshop(area, capacity));
+            }
 
-            // Bureaux de poste
+            // Post Office
+            for (int i=0; i < 4; i = i+1) { // 4 PostOffice
+                int area = getRandomInt(30, 60);
+                int capacity = getRandomInt(4, 7);
+                village.addBuilding(new PostOffice(area, capacity));
+            }
 
-            // Ecoles
+            // Magic School
+            for (int i=0; i < 3; i = i+1) { // 3 MagicSchool
+                int area = getRandomInt(60, 120);
+                int capacity = getRandomInt(10, 30);
+                village.addBuilding(new MagicSchool(area, capacity));
+            }
 
-            // Boutiques
+            // Toy Shop
+            for (int i=0; i < 2; i = i+1) { // 2 ToyShop
+                int area = getRandomInt(30, 60);
+                int capacity = getRandomInt(5, 8);
+                village.addBuilding(new ToyShop(area, capacity));
+            }
 
-            // Aires de jeux
+            // Playground
+            for (int i=0; i < 2; i = i+1) { // 2 Playground
+                int area = getRandomInt(30, 50);
+                int capacity = getRandomInt(7, 8);
+                village.addBuilding(new Playground(area, capacity));
+            }
 
             // Réserves
 
