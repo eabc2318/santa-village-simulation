@@ -23,15 +23,51 @@ public class Simulation {
     // private SantaClaus santa = new SantaClaus();
     // private Building[] buildings = ;
     private static List<Actor> actors = new ArrayList<>();
-    private static final SantaVillage village = new SantaVillage(1000.0, 100);
+    private static final SantaVillage village = new SantaVillage(2500.0, 200);
 
     private static Random generator = Random.from(RandomGenerator.getDefault());
+
+    private static Scanner terminalScanner = new Scanner(System.in);  // Create a Scanner object (terminal input)
 
     /**
      * Allows to randomly get a number between a min and max value
      */
     private static int getRandomInt(int min, int max) {
-        return min+generator.nextInt()% Float.floatToRawIntBits(max-min);
+        return generator.nextInt(min, max);
+    }
+
+    /**
+     * Allows to choose a random name
+     */
+    private static String getRandomName() {
+        String[] possibleNames = {
+             "Abou", "Aki", "Alice",
+             "Bob", "Bernard", "Betty",
+             "Christina", "Chloé", "Clément", "Cassandre",
+             "Démétri", "Dulvin",
+             "Eric", "Edward",
+             "George",
+             "Henry", "Harold", "Homer",
+             "Kalt",
+             "Lord", "Lucie", "Lucas",
+             "Morty",
+             "Olivier",
+             "Patrick",
+             "Quentin",
+             "Russolini",
+             "Sebastien",
+             "Tortue Ninja",
+             "Victor",
+        };
+
+        return possibleNames[getRandomInt(0, possibleNames.length)];
+    }
+
+     /**
+     * Allows to choose a random gender
+     */
+    private static Gender getRandomGender() {
+        return Gender.values()[getRandomInt(0, Gender.values().length)];
     }
 
     /**
@@ -39,20 +75,29 @@ public class Simulation {
      */
     public static void displayActors() {
         System.out.println("Acteurs actuelles dans la simulation:");
-        int creatureCount = 0;
-        int humanoidCount = 0;
         for (Actor actor : actors) {
-            if (actor instanceof Creature) {
-                creatureCount+=1;
-            } else if (actor instanceof Humanoid) {
-                humanoidCount+=1;
-            } else {
-                System.out.println(actor.getClass());
-            }
             System.out.println(actor);
         }
-        System.out.println("Il y a: " + creatureCount + " creatures");
-        System.out.println("Il y a: " + humanoidCount + " humanoïdes");
+    }
+    public static void displayActors(Building building) {
+        System.out.println("Acteurs actuelles dans ce bâtiment:");
+        for (Actor actor : building.getOccupants()) {
+            System.out.println(actor);
+        }
+    }
+
+    /**
+     * Allows to get an actor in the simulation from it's ID
+     */
+    public static Actor getActorFromID(int id) {
+        Actor foundActor = null;
+        for (Actor actor : actors) {
+            if (actor.getId() == id) {
+                foundActor = actor;
+                break;
+            }
+        }
+        return foundActor;
     }
 
     /**
@@ -84,7 +129,7 @@ public class Simulation {
             // Workshop
             for (int i=0; i < 2; i = i+1) { // 2 Workshop
                 int area = getRandomInt(60, 150);
-                int capacity = getRandomInt(7, 13);
+                int capacity = getRandomInt(7, 10);
                 village.addBuilding(new Workshop(area, capacity));
             }
 
@@ -130,13 +175,38 @@ public class Simulation {
      * Allows to initialize every actors of the village in the simulation
      */
     public static void initActors() {
-        Actor ewanPrankeur = new PranksterImp("Ewan", Gender.MALE, 19);
+        // Create multiple instances of each characters and creatures
+        //------------- Characters
+        int amountOfEachCharacter = 6;
 
-        LevelStrategy level = new DefaultLevelStrategy();
-        Actor thomasLycanthrope = new Werewolf("Thomas", Gender.MALE, 19, 9, 0.25, level);
+        for (int i=0; i < amountOfEachCharacter; i++) {
+            // Christmas Fairy
+            actors.add(new ChristmasFairy(getRandomName(), getRandomGender(), getRandomInt(15, 30)));
+            // Imp (Prankster Imp)
+            actors.add(new PranksterImp(getRandomName(), getRandomGender(), getRandomInt(15, 30)));
+            // Postal Elf
+            actors.add(new PostalElf(getRandomName(), getRandomGender(), getRandomInt(15, 30)));
+            // Visiting Child
+            actors.add(new VisitingChild(getRandomName(), getRandomGender(), getRandomInt(15, 30)));
+        }
 
-        actors.add(ewanPrankeur);
-        actors.add(thomasLycanthrope);
+        //------------- Creatures
+        int amountOfEachCreatures = 6;
+
+        for (int i=0; i < amountOfEachCreatures; i++) {
+            // Living Snowman
+            actors.add(new LivingSnowman(getRandomName(), getRandomGender(), getRandomInt(15, 30)));
+            // Werewolf
+            int strength = 1;
+            double impetuosity = 0.25;
+            LevelStrategy strategy = new DefaultLevelStrategy();
+            Actor myWerewolf = new Werewolf(getRandomName(), getRandomGender(), getRandomInt(15, 30), strength, impetuosity, strategy);
+            actors.add(myWerewolf);
+            // North Spirit
+            actors.add(new NorthSpirit(getRandomName(), getRandomGender(), getRandomInt(15, 30)));
+            // Reindeer
+            actors.add(new Reindeer(getRandomName(), getRandomGender(), getRandomInt(15, 30)));
+        }
     }
 
     /**
@@ -154,8 +224,6 @@ public class Simulation {
      */
     public static void santaOrder() {
         try {
-            Scanner terminalScanner = new Scanner(System.in);  // Create a Scanner object
-
             System.out.println("What do you wish to do M. Santa Claus?");
             System.out.println("1 - Examine a building");
             System.out.println("2 - Request a review for a building");
@@ -163,7 +231,6 @@ public class Simulation {
             System.out.println("4 - Go to next day (resume simulation for a day)");
 
             Integer choosedOption = Integer.parseInt(terminalScanner.nextLine());
-            terminalScanner.close();
 
             switch (choosedOption) {
                 case 1:
@@ -179,6 +246,13 @@ public class Simulation {
                 case 3:
                     System.out.println("Transferring character..");
                     // TODO: 
+                    System.out.println("Enter the ID of the actor you want to move :");
+                    Integer actorID = Integer.parseInt(terminalScanner.nextLine());
+                    System.out.println("Enter the ID of building where the actor will be moved to :");
+                    Integer buildingID = Integer.parseInt(terminalScanner.nextLine());
+
+                    //Actor actorToMove = getActorFromID(actorID);
+                    //Building buidingTarget = null;
 
                     break;
                 case 4:
@@ -229,6 +303,7 @@ public class Simulation {
             // Step
             stepSimulation();
         }
+        terminalScanner.close();
         // Display
         displayActors();
     }

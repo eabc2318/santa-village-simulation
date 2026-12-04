@@ -6,12 +6,15 @@ package fr.amu.iut.noel.model;
  * @author Audren Metery-Drouin
  */
 public abstract class Actor {
+    private int id;
     private String name;
     private Gender gender;
     private int age;
     private int hunger;
     private int tiredness;
     private int xmasMagic;
+
+    private static int currentID = 1;
 
     /** Magic gained when a character performs an activity. */
     public static final int ACTIVITY_MAGIC = 5;
@@ -26,6 +29,9 @@ public abstract class Actor {
      * @param age    the character's age
      */
     public Actor(String name, Gender gender, int age) {
+        this.id = currentID;
+        currentID++;
+
         this.name = name;
         this.gender = gender;
         this.age = age;
@@ -94,6 +100,15 @@ public abstract class Actor {
      * @param prank the prank witnessed
      */
     public abstract void witnessPrank(Prank prank);
+
+    /**
+     * Returns the character's id.
+     *
+     * @return the id
+     */
+    public int getId() {
+        return id;
+    }
 
     /**
      * Returns the character's name.
@@ -205,6 +220,6 @@ public abstract class Actor {
 
     @Override
     public String toString() {
-        return "Actor[name=" + name + ",gender=" + gender.toString() + ",age=" + age + ",hunger=" + hunger + ",tiredness=" + tiredness + ",xmasMagic=" + xmasMagic + "]";
+        return "Actor[id=" + id + ",name=" + name + ",gender=" + gender.toString() + ",age=" + age + ",hunger=" + hunger + ",tiredness=" + tiredness + ",xmasMagic=" + xmasMagic + "]";
     }
 }
