@@ -2,11 +2,13 @@ package fr.amu.iut.noel.lycanthrope;
 
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
+
+import fr.amu.iut.noel.creatures.Lycanthrope;
 import fr.amu.iut.noel.model.Creature;
 import fr.amu.iut.noel.model.Gender;
 
 /** A werewolf: member of a pack, or loner. */
-public class Werewolf extends Creature implements HowlListener {
+public class Werewolf extends Lycanthrope implements HowlListener {
     /** Bound of the domination factor (it is kept in [-MAX_FACTOR, MAX_FACTOR]). */
     public static final int MAX_FACTOR = 10;
 

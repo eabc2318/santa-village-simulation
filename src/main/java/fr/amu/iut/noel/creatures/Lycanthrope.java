@@ -10,7 +10,7 @@ import fr.amu.iut.noel.model.Gender;
  *
  * @author Audren Metery-Drouin
  */
-public class Lycanthrope extends Creature implements Entertainable, Worker {
+public abstract class Lycanthrope extends Creature implements Entertainable, Worker {
     /**
      * Constructor of the {@code Lycanthrope} class.
      *
