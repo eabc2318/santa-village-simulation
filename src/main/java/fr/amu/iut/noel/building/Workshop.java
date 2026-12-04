@@ -2,7 +2,7 @@ package fr.amu.iut.noel.building;
 
 import fr.amu.iut.noel.character.ChristmasFairy;
 import fr.amu.iut.noel.character.Imp;
-import fr.amu.iut.noel.model.Character;
+import fr.amu.iut.noel.model.Actor;
 
 /**
  * Workshop building where imps and Christmas fairies work; forbidden to creatures.
@@ -20,7 +20,7 @@ public class Workshop extends Building {
     }
 
     @Override
-    public boolean canAccept(Character character) {
-        return character instanceof Imp || character instanceof ChristmasFairy;
+    public boolean canAccept(Actor actor) {
+        return actor instanceof Imp || actor instanceof ChristmasFairy;
     }
 }

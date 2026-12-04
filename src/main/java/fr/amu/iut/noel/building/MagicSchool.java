@@ -1,6 +1,6 @@
 package fr.amu.iut.noel.building;
 
-import fr.amu.iut.noel.model.Character;
+import fr.amu.iut.noel.model.Actor;
 
 /**
  * Magic School building where characters can freely behave as fantastic beings.
@@ -18,7 +18,7 @@ public class MagicSchool extends Building {
     }
 
     @Override
-    public boolean canAccept(Character character) {
-        return character != null;
+    public boolean canAccept(Actor actor) {
+        return actor != null;
     }
 }

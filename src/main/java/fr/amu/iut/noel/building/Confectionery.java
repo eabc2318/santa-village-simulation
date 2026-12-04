@@ -1,6 +1,6 @@
 package fr.amu.iut.noel.building;
 
-import fr.amu.iut.noel.model.Character;
+import fr.amu.iut.noel.model.Actor;
 
 /**
  * Confectionery building where all characters can eat and restore their hunger.
@@ -18,7 +18,7 @@ public class Confectionery extends Building {
     }
 
     @Override
-    public boolean canAccept(Character character) {
-        return character != null;
+    public boolean canAccept(Actor actor) {
+        return actor != null;
     }
 }

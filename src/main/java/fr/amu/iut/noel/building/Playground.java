@@ -1,6 +1,6 @@
 package fr.amu.iut.noel.building;
 
-import fr.amu.iut.noel.model.Character;
+import fr.amu.iut.noel.model.Actor;
 
 /**
  * Open-air Playground where characters can entertain themselves and behave as fantastic beings.
@@ -18,7 +18,7 @@ public class Playground extends Building {
     }
 
     @Override
-    public boolean canAccept(Character character) {
-        return character != null;
+    public boolean canAccept(Actor actor) {
+        return actor != null;
     }
 }

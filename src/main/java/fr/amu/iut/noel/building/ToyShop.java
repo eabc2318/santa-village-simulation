@@ -1,6 +1,6 @@
 package fr.amu.iut.noel.building;
 
-import fr.amu.iut.noel.model.Character;
+import fr.amu.iut.noel.model.Actor;
 import fr.amu.iut.noel.model.Creature;
 
 /**
@@ -19,7 +19,7 @@ public class ToyShop extends Building {
     }
 
     @Override
-    public boolean canAccept(Character character) {
-        return character != null && !(character instanceof Creature);
+    public boolean canAccept(Actor actor) {
+        return actor != null && !(actor instanceof Creature);
     }
 }
