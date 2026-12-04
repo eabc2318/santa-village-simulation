@@ -202,4 +202,9 @@ public abstract class Actor {
     public void setXmasMagic(int xmasMagic) {
         this.xmasMagic = xmasMagic;
     }
+
+    @Override
+    public String toString() {
+        return "Actor[name=" + name + ",gender=" + gender.toString() + ",age=" + age + ",hunger=" + hunger + ",tiredness=" + tiredness + ",xmasMagic=" + xmasMagic + "]";
+    }
 }
