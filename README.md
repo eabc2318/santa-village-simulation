@@ -8,6 +8,19 @@
 
 HO HO HO! Come taste my cookies flavored with software quality, sprinkled with a bit of Javadoc and CI, served with a glass of README milk.
 
+## Documentation & Online Reports
+
+- **GitHub Pages (Javadoc & JaCoCo Coverage):** https://eabc2318.github.io/santa-village-simulation/
+- **Technical Conception:** [docs/conception.md](docs/conception.md)
+- **User Manual:** [docs/manuel-utilisation.md](docs/manuel-utilisation.md)
+- **Project Closure:** [docs/cloture.md](docs/cloture.md)
+- **Sources & Prompt History:** [docs/sources-et-prompt.md](docs/sources-et-prompt.md)
+
+## Requirements
+
+- **Java 21** (JDK 21)
+- **Maven** (or Eclipse IDE with Maven support)
+
 ## Useful Commands
 
 ```bash
