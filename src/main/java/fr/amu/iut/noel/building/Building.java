@@ -3,7 +3,7 @@ package fr.amu.iut.noel.building;
 import fr.amu.iut.noel.exception.BuildingFullException;
 import fr.amu.iut.noel.exception.BuildingNotCleanableException;
 import fr.amu.iut.noel.exception.InvalidBuildingAccessException;
-import fr.amu.iut.noel.model.Character;
+import fr.amu.iut.noel.model.Actor;
 import fr.amu.iut.noel.model.Cleanliness;
 
 import java.util.ArrayList;
@@ -19,7 +19,7 @@ public abstract class Building {
     private final double area;
     private final int capacity;
     private Cleanliness cleanliness;
-    private final List<Character> occupants;
+    private final List<Actor> occupants;
 
     /**
      * Constructs a new {@code Building} with the specified area and capacity.
@@ -40,7 +40,7 @@ public abstract class Building {
      * @param character the character attempting to enter
      * @return {@code true} if the character is allowed, {@code false} otherwise
      */
-    public abstract boolean canAccept(Character character);
+    public abstract boolean canAccept(Actor character);
 
     /**
      * Adds a character to this building if capacity and access rules allow it.
@@ -49,7 +49,7 @@ public abstract class Building {
      * @throws BuildingFullException          if the building has reached its maximum capacity
      * @throws InvalidBuildingAccessException if the character is not allowed in this building
      */
-    public void addOccupant(Character character)
+    public void addOccupant(Actor character)
             throws BuildingFullException, InvalidBuildingAccessException {
         if (!canAccept(character)) {
             throw new InvalidBuildingAccessException(
@@ -68,7 +68,7 @@ public abstract class Building {
      * @param character the character to remove
      * @return {@code true} if the character was present and removed, {@code false} otherwise
      */
-    public boolean removeOccupant(Character character) {
+    public boolean removeOccupant(Actor character) {
         return occupants.remove(character);
     }
 
@@ -135,7 +135,7 @@ public abstract class Building {
      *
      * @return the list of occupants
      */
-    public List<Character> getOccupants() {
+    public List<Actor> getOccupants() {
         return Collections.unmodifiableList(occupants);
     }
 }

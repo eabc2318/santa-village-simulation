@@ -37,8 +37,12 @@ public class PackHowl implements Howl {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof PackHowl other)) return false;
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof PackHowl other)){
+            return false;
+        }
         return reply == other.reply && Objects.equals(emitter, other.emitter);
     }
 

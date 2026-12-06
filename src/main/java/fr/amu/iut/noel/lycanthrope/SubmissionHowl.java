@@ -37,8 +37,13 @@ public class SubmissionHowl implements Howl {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof SubmissionHowl other)) return false;
+        if (this == o){
+
+         return true;
+        }
+        if (!(o instanceof SubmissionHowl other)) {
+            return false;
+        }
         return Objects.equals(emitter, other.emitter) && Objects.equals(target, other.target);
     }
 

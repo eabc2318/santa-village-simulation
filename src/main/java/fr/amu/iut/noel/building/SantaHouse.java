@@ -1,6 +1,6 @@
 package fr.amu.iut.noel.building;
 
-import fr.amu.iut.noel.model.Character;
+import fr.amu.iut.noel.model.Actor;
 
 /**
  * Singleton representing Santa's House, a unique building that cannot host any occupants.
@@ -26,7 +26,7 @@ public final class SantaHouse extends Building {
     }
 
     @Override
-    public boolean canAccept(Character character) {
+    public boolean canAccept(Actor character) {
         return false;
     }
 }

@@ -37,8 +37,12 @@ public class AggressionHowl implements Howl {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof AggressionHowl other)) return false;
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof AggressionHowl other)){
+            return false;
+        }
         return Objects.equals(emitter, other.emitter) && Objects.equals(target, other.target);
     }
 
