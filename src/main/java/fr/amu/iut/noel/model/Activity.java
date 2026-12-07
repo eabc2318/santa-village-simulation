@@ -7,6 +7,7 @@ package fr.amu.iut.noel.model;
  */
 public enum Activity {
     /** Playing activity. */
-    PLAY
+    PLAY,
     // TODO: Work
+    WORK,
 }

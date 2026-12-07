@@ -45,6 +45,7 @@ public abstract class Actor {
      */
     public void emitSound() {
         // TODO: Work
+        System.out.println("<Beep> im an actor and I did not define my sound method <bip>");
     }
 
     /**
@@ -59,6 +60,21 @@ public abstract class Actor {
      */
     public void restore() {
         // TODO: Work
+    }
+
+    /**
+     * Creates a child character of the same type as the parent.
+     *
+     * @param name   the child's name
+     * @param gender the child's gender
+     * @return the newly created child
+     */
+    public Actor createChild(String name, Gender gender) {
+        try {
+            return this.getClass().getConstructor(String.class, Gender.class, int.class).newInstance(name, gender, 0);
+        } catch (Exception e) {
+            throw new RuntimeException("Error while creating child", e);
+        }
     }
 
     /**
