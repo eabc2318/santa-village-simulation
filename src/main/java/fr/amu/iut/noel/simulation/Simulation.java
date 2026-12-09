@@ -18,7 +18,7 @@ import java.util.Scanner;  // Import the Scanner class
 import java.util.random.RandomGenerator;
 
 public class Simulation {
-    private static int hour = 0; // 0 -> 0 a.m., 1 -> 6 a.m., 2 -> 12 a.m., 3 -> 6 p.m.
+    private static int hour = 1; // 0 -> 0 a.m., 1 -> 6 a.m., 2 -> 12 a.m., 3 -> 6 p.m.
     private static int day = 27;
     private static int month = 11;
 
@@ -52,7 +52,7 @@ public class Simulation {
              "Henry", "Harold", "Homer",
              "Kalt",
              "Lord", "Lucie", "Lucas",
-             "Morty",
+             "Morty", "Mal-aimé",
              "Olivier",
              "Patrick",
              "Quentin",
@@ -100,6 +100,19 @@ public class Simulation {
             }
         }
         return foundActor;
+    }
+    /**
+     * Allows to get an actor in the simulation from it's ID
+     */
+    public static Building getBuildingFromID(int id) {
+        Building foundBuilding = null;
+        for (Building building : village.getBuildings()) {
+            if (building.getId() == id) {
+                foundBuilding = building;
+                break;
+            }
+        }
+        return foundBuilding;
     }
 
     /**
@@ -172,7 +185,7 @@ public class Simulation {
             // StorageReserve
             for (int i=0; i < 2; i = i+1) { // 2 StorageReserve
                 int area = getRandomInt(30, 50);
-                int capacity = getRandomInt(1, 1);
+                int capacity = getRandomInt(1, 2);
                 village.addBuilding(new StorageReserve(area, capacity));
             }
 
@@ -229,7 +242,8 @@ public class Simulation {
         // Initializing buildings
         initBuildings();
         // Initializing actors
-        initActors();
+        //initActors();
+        actors.add(new ChristmasFairy(getRandomName(), getRandomGender(), getRandomInt(15, 30)));
     }
 
     /**
@@ -238,13 +252,12 @@ public class Simulation {
     public static void santaOrder() {
         try {
             System.out.println("-----------------------------------------------------------------");
-            System.out.println("HO HO HO, 6 hours have now passed.");
-            System.out.println("What do you wish to do M. Santa Claus?");
-            System.out.println("0 - View village buildings");
+            System.out.println("What do you wish to do M. Santa Claus? (current date: "+hour*6+"h "+day+"/"+month+")");
+            System.out.println("0 - View entire village");
             System.out.println("1 - Examine a building");
             System.out.println("2 - Request a review for a building");
             System.out.println("3 - Transfer a character between buildings");
-            System.out.println("4 - Go to next day (resume simulation for a day)");
+            System.out.println("4 - Go to next simulation frame (resume simulation for 6 hours)");
             System.out.println("Write your choice:");
 
             Integer choosedOption = Integer.parseInt(terminalScanner.nextLine());
@@ -255,6 +268,17 @@ public class Simulation {
                     System.out.println("--> Here's the current status of the village");
                     for (Building building : village.getBuildings()) {
                         System.out.println(building.toString());
+                        // Display actors inside this building
+                        for (Actor actor : building.getOccupants()) {
+                            System.out.println("\t" + actor);
+                        }
+                    }
+                    // Display actors not in any buildings
+                    System.out.println("Exterior:");
+                    for (Actor actor : actors) {
+                        if (actor.getCurrentBuilding() == null) {
+                            System.out.println("\t" + actor);
+                        }
                     }
                     santaOrder();
                     break;
@@ -312,14 +336,27 @@ public class Simulation {
                 case 3:
                     // Transfer a character to different building
                     System.out.println("--> Transferring character..");
-                    // TODO: 
+
                     System.out.println("Enter the ID of the actor you want to move :");
                     Integer actorID = Integer.parseInt(terminalScanner.nextLine());
                     System.out.println("Enter the ID of building where the actor will be moved to :");
                     Integer buildingID = Integer.parseInt(terminalScanner.nextLine());
 
-                    //Actor actorToMove = getActorFromID(actorID);
-                    //Building buidingTarget = null;
+                    // Find actor and building targets
+                    Actor actorToMove = getActorFromID(actorID);
+                    Building buidingTarget = getBuildingFromID(buildingID);
+
+                    if (actorToMove != null) {
+                        if (buidingTarget != null) {
+                            // Give order to the actor to move to the targetted building next frame
+                            actorToMove.giveOrder(buidingTarget);
+                            System.out.println("Successfully gived the order, he will follow it the next frame");
+                        } else {
+                            System.out.println("Could not find any building with the id #" + buildingID);
+                        }
+                    } else {
+                        System.out.println("Could not find any actor with the id #" + actorID);
+                    }
 
                     santaOrder();
                     break;
@@ -450,9 +487,20 @@ public class Simulation {
         return found;
     }
 
-    private static int totalFoodProduced = 0;
-    private static int totalFoodConsumed = 0;
+    /**
+     * Returns the total amount of food stored in the village
+     */
+    public static int getVillageTotalFood() {
+        int totalFood = 0;
+        for (Building building : village.getBuildings()) {
+            if (building instanceof StorageReserve) {
+                totalFood+=((StorageReserve)building).getTotalFoodCount();
+            }
+        }
+        return totalFood;
+    }
 
+    private static int lastSimulationFrameTotalFood = 0; // Per simulation frame
     /**
      * Allows to make the simulation move from a single step
      */
@@ -491,7 +539,8 @@ public class Simulation {
                 //----- Make all actors exit the building
                 List<Actor> list = new ArrayList<>(building.getOccupants());
                 for (Actor actorInBuilding : list) {
-                    building.removeOccupant(actorInBuilding);
+                    // Exit building
+                    actorInBuilding.move(null);
                 }
             }
         }
@@ -504,8 +553,11 @@ public class Simulation {
                 if (workBuilding != null) {
                     //----- Enter
                     actor.move(workBuilding);
-                    //----- Work
-                    actor.doActivity(Activity.WORK, village);
+
+                    if (actor.getCurrentBuilding() == workBuilding) {
+                        //----- Work
+                        actor.doActivity(Activity.WORK, village);
+                    }
                 }
             }
         }
@@ -534,12 +586,14 @@ public class Simulation {
                 if (entertainementBuilding != null) {
                     //----- Enter
                     actor.move(entertainementBuilding);
-                    //----- Eat
-                    // Take a random food from a storage reserve in the village
-                    totalFoodConsumed+=1;
 
-                    //----- Entertain
-                    actor.doActivity(Activity.PLAY, village);
+                    if (actor.getCurrentBuilding() == entertainementBuilding) {
+                        //----- Eat
+                        // Take a random food from a storage reserve in the village
+                        System.out.println("eating");
+                        //----- Entertain
+                        actor.doActivity(Activity.PLAY, village);
+                    }
                 }
             }
         }
@@ -568,8 +622,11 @@ public class Simulation {
                 if (sleepingBuilding != null) {
                     //----- Enter
                     actor.move(sleepingBuilding);
-                    //----- Sleep
-                    actor.doActivity(Activity.SLEEP, village);
+
+                    if (actor.getCurrentBuilding() == sleepingBuilding) {
+                        //----- Sleep
+                        actor.doActivity(Activity.SLEEP, village);
+                    }
                 }
             }
 
@@ -634,6 +691,9 @@ public class Simulation {
             if (actor.getHunger() > 12) {
                 // Dies from hunger
                 deceasedActors.add(actor);
+            } else if (actor.getTiredness() >10) {
+                // Dies from tiredness
+                deceasedActors.add(actor);
             } else if (actor.getAge() > 60) {
                 if (getRandomInt(1, 5) == 1) {
                     // Dies from old age
@@ -647,12 +707,21 @@ public class Simulation {
         if (hour == 1) { // Every actor woke up
 
         } else if (hour == 2) { // Everyone work
-            System.out.println("--> Food produced during the day: " + totalFoodProduced);
+            System.out.println("--> Food produced during the workshift: " + (getVillageTotalFood()-lastSimulationFrameTotalFood));
         } else if (hour == 3) { // Everyone entertain
-            System.out.println("--> Food consumed during the afternoon: " + totalFoodConsumed);
+            System.out.println("--> Food consumed during the afternoon: " + (lastSimulationFrameTotalFood-getVillageTotalFood()));
         } else if (hour == 0) { // Everyone sleep
-
+            int totalMagic = 0;
+            for (Actor actor : actors) {
+                totalMagic+=actor.getXmasMagic();
+            }
+            
+            System.out.println("--> Everyone went to sleep, here's the village scores for this day :");
+            System.out.println("Total christmas magic in the village: " + totalMagic);
+            System.out.println("Total food quantity left in the storages: " + getVillageTotalFood());
         }
+
+        lastSimulationFrameTotalFood = getVillageTotalFood();
     }
 
     /**
@@ -669,6 +738,9 @@ public class Simulation {
             santaOrder();
             // Step
             stepSimulation();
+
+            System.out.println("-----------------------------------------------------------------");
+            System.out.println("HO HO HO, 6 hours have now passed.");
         }
         System.out.println("-----------------------------------------------------------------");
         System.out.println("End of simulation...");

@@ -32,6 +32,7 @@ public abstract class Actor {
     private int xmasMagic;
 
     private Building currentBuilding;
+    private Building order; // When santa claus gives an order to go to a specific building the next simulation frame
 
     private static int currentID = 1;
 
@@ -67,11 +68,45 @@ public abstract class Actor {
     }
 
     /**
+     * Gives an order to move to a specific building next frame
+     */
+    public void giveOrder(Building building) {
+        if (building != null) {
+            order = building;
+        }
+    }
+
+    /**
      * Moves the character inside or outside a building.
      */
     public void move(Building building) {
-        if (building != null) {
-            if (!currentBuilding.equals(building)) {
+        if (order != null && building != null) { // We only follow the order if we are trying to enter a building (not exit)
+            // Leave current building
+            if (currentBuilding != order && currentBuilding != null) {
+                if (currentBuilding.getOccupants().contains(this)) {
+                    currentBuilding.removeOccupant(this);
+                }
+                currentBuilding = null;
+            }
+            // Follow santa claus order
+            if (order.canAccept(this) && order.getCapacity()-order.getOccupantCount() > 0) {
+                // Enter building
+                Building tmp = order;
+                order = null; // Remove order
+                move(tmp);
+                System.out.println("Successfully followed the order to move into a specific building");
+            } else {
+                // Leave current building
+                if (currentBuilding != null && currentBuilding != order) {
+                    if (currentBuilding.getOccupants().contains(this)) {
+                        currentBuilding.removeOccupant(this);
+                    }
+                    currentBuilding = null;
+                }
+                System.out.println("The actor #" + getId() + " which received your order couldn't enter the chosen building, the actor stays in front of the building..");
+            }
+        } else if (building != null) {
+            if (currentBuilding != building && currentBuilding != null) {
                 // Different buildings, leave the previous one
                 if (currentBuilding.getOccupants().contains(this)) {
                     currentBuilding.removeOccupant(this);
@@ -91,6 +126,7 @@ public abstract class Actor {
             if (currentBuilding.getOccupants().contains(this)) {
                 currentBuilding.removeOccupant(this);
             }
+            currentBuilding = null;
         }
     }
 
@@ -153,24 +189,26 @@ public abstract class Actor {
     }
 
     public void work(SantaVillage village) {
+        System.out.println("working...");
         if (this.getCurrentBuilding() instanceof Confectionery) {
+            System.out.println("mmaking foododd miam");
             // Working in the confectionery to produce food
             FoodType producedRandomFoodType = FoodType.values()[getRandomInt(0, FoodType.values().length)];
             // Get a storage from the village with some empty space left
             StorageReserve storage = null;
-            int currentFoundQuantity = 0;
             for (Building building : village.getBuildings()) {
                 if (building instanceof StorageReserve) {
                     if (storage == null) {
                         // No current storage so we can only choose this one
                         storage = (StorageReserve) building;
-                    } else if (((StorageReserve) building).getQuantity(producedRandomFoodType) < currentFoundQuantity) {
+                    } else if (((StorageReserve) building).getQuantity(producedRandomFoodType) < storage.getQuantity(producedRandomFoodType)) {
                         // This reserve has less of this food type so we store there
                         storage = (StorageReserve) building;
                     }
                 }
             }
             if (storage != null) {
+                System.out.println("made food yey");
                 storage.addFood(producedRandomFoodType, 2);
             }
         }
