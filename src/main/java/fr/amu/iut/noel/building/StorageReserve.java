@@ -14,6 +14,7 @@ public class StorageReserve extends Building {
 
     private final int maxQuantityPerFood;
     private final Map<FoodType, Integer> stock;
+    private int totalFoodCount;
 
     /**
      * Constructs a new {@code StorageReserve} with the given area and per-food capacity.
@@ -25,6 +26,7 @@ public class StorageReserve extends Building {
         super(area, 0);
         this.maxQuantityPerFood = maxQuantityPerFood;
         this.stock = new EnumMap<>(FoodType.class);
+        this.totalFoodCount = 0;
         for (FoodType type : FoodType.values()) {
             stock.put(type, 0);
         }
@@ -46,7 +48,9 @@ public class StorageReserve extends Building {
             return;
         }
         int current = stock.getOrDefault(foodType, 0);
-        stock.put(foodType, Math.min(maxQuantityPerFood, current + quantity));
+        int updated = Math.min(maxQuantityPerFood, current + quantity);
+        stock.put(foodType, updated);
+        totalFoodCount += (updated - current);
     }
 
     /**
@@ -57,12 +61,16 @@ public class StorageReserve extends Building {
      * @throws InsufficientFoodException if the requested quantity exceeds available stock
      */
     public void takeFood(FoodType foodType, int quantity) throws InsufficientFoodException {
+        if (quantity <= 0) {
+            return;
+        }
         int current = stock.getOrDefault(foodType, 0);
         if (quantity > current) {
             throw new InsufficientFoodException(
                     "Not enough " + foodType + " in reserve (requested " + quantity + ", available " + current + ").");
         }
         stock.put(foodType, current - quantity);
+        totalFoodCount -= quantity;
     }
 
     /**
@@ -73,6 +81,15 @@ public class StorageReserve extends Building {
      */
     public int getQuantity(FoodType foodType) {
         return stock.getOrDefault(foodType, 0);
+    }
+
+    /**
+     * Returns the total number of food items currently stored in this reserve.
+     *
+     * @return the total food count
+     */
+    public int getTotalFoodCount() {
+        return totalFoodCount;
     }
 
     /**
