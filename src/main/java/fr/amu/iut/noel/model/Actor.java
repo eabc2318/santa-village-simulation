@@ -58,8 +58,11 @@ public abstract class Actor {
     /**
      * Restores the character's energy.
      */
-    public void restore() {
-        // TODO: Work
+    public void restore(Food eatingFood) {
+        // Eat food
+        this.eat(eatingFood);
+        // Slightly get less tired
+        setTiredness(getTiredness()-1);
     }
 
     /**

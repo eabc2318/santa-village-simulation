@@ -86,4 +86,25 @@ public class ActorTest {
         assertEquals(actor.getHunger(), Math.max(targetHunger, 0));
     }
 
+    @Test
+    void actor_restore() {
+        Actor actor = new VisitingChild("Aurèle le gourmand", Gender.MALE, 19);
+        assertEquals(actor.getHunger(),0);
+
+        actor.setHunger(50);
+        actor.setTiredness(8);
+
+        Food marshmallow = new Food(FoodType.MARSHMALLOW);
+        Food candy = new Food(FoodType.CANDY);
+
+        actor.restore(marshmallow);
+        actor.restore(candy);
+
+        int targetHunger = 50-marshmallow.getNutritionValue()-candy.getNutritionValue();
+        int targetTiredness = 6;
+
+        assertEquals(actor.getHunger(), Math.max(targetHunger, 0));
+        assertEquals(actor.getTiredness(), Math.max(targetTiredness, 0));
+    }
+
 }
