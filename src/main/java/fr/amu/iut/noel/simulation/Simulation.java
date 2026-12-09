@@ -25,7 +25,7 @@ public class Simulation {
     // private SantaClaus santa = new SantaClaus();
     // private Building[] buildings = ;
     private static List<Actor> actors = new ArrayList<>();
-    private static final SantaVillage village = new SantaVillage(2500.0, 200);
+    private static final SantaVillage village = new SantaVillage(3000.0, 250);
 
     private static Random generator = Random.from(RandomGenerator.getDefault());
 
@@ -111,14 +111,20 @@ public class Simulation {
             village.addBuilding(SantaHouse.getInstance()); // Only one Santa House
             village.addBuilding(ClockTower.getInstance()); // Only one ClockTower
 
-            // Chalets (Dortoirs)
-            for (int i=0; i < 3; i = i+1) { // 3 Chalets
-
+            // Dormitory
+            for (int i=0; i < 3; i = i+1) { // 2 Dormitory
+                int area = getRandomInt(50, 100);
+                int capacity = getRandomInt(6, 10);
+                village.addBuilding(new Dormitory(area, capacity, Gender.MALE));
+                village.addBuilding(new Dormitory(area, capacity, Gender.FEMALE));
             }
 
-            // Enclos
-            for (int i=0; i < 4; i = i+1) { // 4 Enclots (One for each creature)
-                
+            // Enclosure
+            List<Class<? extends Creature>> creatureTypes = List.of(LivingSnowman.class, Werewolf.class, NorthSpirit.class, Reindeer.class);
+            for (Class<? extends Creature> creatureType : creatureTypes) { // One enclosure per creature
+                int area = getRandomInt(30, 50);
+                int capacity = getRandomInt(6, 10);
+                village.addBuilding(new Enclosure<>(area, capacity, creatureType, true));
             }
 
             // Confectionery
@@ -163,7 +169,12 @@ public class Simulation {
                 village.addBuilding(new Playground(area, capacity));
             }
 
-            // Réserves
+            // StorageReserve
+            for (int i=0; i < 2; i = i+1) { // 2 StorageReserve
+                int area = getRandomInt(30, 50);
+                int capacity = getRandomInt(1, 1);
+                village.addBuilding(new StorageReserve(area, capacity));
+            }
 
             // Autres
 
@@ -328,10 +339,10 @@ public class Simulation {
     /**
      * Categories of buildings :
      * 
-     * Sleeping Building ->
+     * Sleeping Building -> Dormitory, Enclosure
      * Working Building -> Confectionery, Workshop, PostOffice
      * Entertainement Building -> Playground, MagicSchool, ToyShop
-     * Important Building -> SantaHouse, ClockTower
+     * Important Building -> SantaHouse, ClockTower, StorageReserve
      */
 
     /**
@@ -356,7 +367,7 @@ public class Simulation {
      * Tells if a building is a sleeping building
      */
     public static boolean IsSleepingBuilding(Building building) {
-        return (false);
+        return (building instanceof Dormitory || building instanceof Enclosure);
     }
     /**
      * Returns a building in which an actor can sleep in
@@ -385,7 +396,7 @@ public class Simulation {
      * Tells if a building is an entertainement building
      */
     public static boolean IsWorkingBuilding(Building building) {
-        return (building instanceof Confectionery && building instanceof Workshop && building instanceof PostOffice);
+        return (building instanceof Confectionery || building instanceof Workshop || building instanceof PostOffice);
     }
     /**
      * Returns a building in which an actor can work in
@@ -439,6 +450,9 @@ public class Simulation {
         return found;
     }
 
+    private static int totalFoodProduced = 0;
+    private static int totalFoodConsumed = 0;
+
     /**
      * Allows to make the simulation move from a single step
      */
@@ -472,10 +486,10 @@ public class Simulation {
         if (hour == 1) { // 6h
             // Everyone exit it's current building
             for (Building building : village.getBuildings()) {
-                List<Actor> list = new ArrayList<>(building.getOccupants());
                 //----- Building cleanliness goes down
                 buildingCheckCleanliness(building, 3); // More than 3 characters -> Drop cleanliness
-
+                //----- Make all actors exit the building
+                List<Actor> list = new ArrayList<>(building.getOccupants());
                 for (Actor actorInBuilding : list) {
                     building.removeOccupant(actorInBuilding);
                 }
@@ -488,72 +502,78 @@ public class Simulation {
             for (Actor actor : actors) {
                 Building workBuilding = getWorkingBuilding(actor);
                 if (workBuilding != null) {
-                    try {
-                        //----- Enter
-                        workBuilding.addOccupant(actor);
-                        //----- Work
-                        actor.doActivity(Activity.WORK);
-
-                    } catch (BuildingFullException exception) {
-                        System.err.println("Building is already full, cannot enter to work");
-                    } catch (InvalidBuildingAccessException exception) {
-                        System.err.println("Impossible to enter this building, access is not authorized");
-                    }
+                    //----- Enter
+                    actor.move(workBuilding);
+                    //----- Work
+                    actor.doActivity(Activity.WORK, village);
                 }
             }
         }
 
         // Wandering
-        if (hour == 1) { // 18h
-            // Move every actor outside the working buildings
+        if (hour == 3) { // 18h
+            //----- Buildings cleanliness goes down
             for (Building building : village.getBuildings()) {
-                if (IsWorkingBuilding(building) == true) {
-                    List<Actor> occupants = new ArrayList<>(building.getOccupants());
-                    //----- Building cleanliness goes down
-                    buildingCheckCleanliness(building, 3); // More than 3 characters -> Drop cleanliness
+                buildingCheckCleanliness(building, 3); // More than 3 characters -> Drop cleanliness
+            }
 
-                    for (Actor actorInBuilding : occupants) {
-                        building.removeOccupant(actorInBuilding);
+            // Move every actor outside the working buildings
+            for (Actor actor : actors) {
+                Building currentBuilding = actor.getCurrentBuilding();
+                if (currentBuilding != null) {
+                    if (IsWorkingBuilding(currentBuilding) == true) {
+                        // Exit building
+                        actor.move(null);
                     }
                 }
             }
 
-            // Move every actor into an entertainement building
+            // Move every actor into an entertainement building to entertain and eat
             for (Actor actor : actors) {
                 Building entertainementBuilding = getEntertainementBuilding(actor);
                 if (entertainementBuilding != null) {
-                    try {
-                        //----- Enter
-                        entertainementBuilding.addOccupant(actor);
-                        //----- Entertain
-                        actor.doActivity(Activity.PLAY);
-                    } catch (BuildingFullException exception) {
-                        System.err.println("Building is already full, cannot enter to entertain");
-                    } catch (InvalidBuildingAccessException exception) {
-                        System.err.println("Impossible to enter this building, access is not authorized");
-                    }
+                    //----- Enter
+                    actor.move(entertainementBuilding);
+                    //----- Eat
+                    // Take a random food from a storage reserve in the village
+                    totalFoodConsumed+=1;
+
+                    //----- Entertain
+                    actor.doActivity(Activity.PLAY, village);
                 }
             }
         }
 
         // Sleeping
-        if (loveSeason == false && hour == 4) { // 24h/0h
-            // Move every actor outside the entertainement buildings
+        if (loveSeason == false && hour == 0) { // 24h/0h
+            //----- Buildings cleanliness goes down
             for (Building building : village.getBuildings()) {
-                if (IsEntertainementBuilding(building) == true) {
-                    List<Actor> occupants = new ArrayList<>(building.getOccupants());
-                    //----- Building cleanliness goes down
-                    buildingCheckCleanliness(building, 3); // More than 3 characters -> Drop cleanliness
+                buildingCheckCleanliness(building, 3); // More than 3 characters -> Drop cleanliness
+            }
 
-                    for (Actor actorInBuilding : occupants) {
-                        building.removeOccupant(actorInBuilding);
+            // Move every actor outside the entertainement buildings
+            for (Actor actor : actors) {
+                Building currentBuilding = actor.getCurrentBuilding();
+                if (currentBuilding != null) {
+                    if (IsEntertainementBuilding(currentBuilding) == true) {
+                        // Exit building
+                        actor.move(null);
                     }
                 }
             }
 
             // Move every actor into a sleeping building
+            for (Actor actor : actors) {
+                Building sleepingBuilding = getSleepingBuilding(actor);
+                if (sleepingBuilding != null) {
+                    //----- Enter
+                    actor.move(sleepingBuilding);
+                    //----- Sleep
+                    actor.doActivity(Activity.SLEEP, village);
+                }
+            }
 
-        } else if (loveSeason == true && hour == 4) { // 24h/0h
+        } else if (loveSeason == true && hour == 0) { // 24h/0h
             // Reproduction "season"
 
             List<Integer> alreadyMatchedIds = new ArrayList<>();
@@ -571,24 +591,24 @@ public class Simulation {
                                 alreadyMatchedIds.add(femaleChar.getId());
                                 alreadyMatchedIds.add(maleChar.getId());
                                 Building sleepingBuilding = getSleepingBuilding(maleChar);
-                                if (sleepingBuilding.getCapacity()-sleepingBuilding.getOccupantCount() >= 2) {
+                                if (sleepingBuilding.getCapacity()-sleepingBuilding.getOccupantCount() >= 3) {
                                     // There's enough space for them to both sleep in this building
-                                    try {
-                                        sleepingBuilding.addOccupant(femaleChar);
-                                        sleepingBuilding.addOccupant(maleChar);
+                                    //----- Enter
+                                    femaleChar.move(sleepingBuilding);
+                                    maleChar.move(sleepingBuilding);
+                                    //----- Reproduce
+                                    // Create child
+                                    String childName = getRandomName();
+                                    Gender childGender = getRandomGender();
+                                    // Create child of the same type as the female character
+                                    Actor child = femaleChar.createChild(childName, childGender);
+                                    children.add(child);
+                                    child.move(sleepingBuilding);
 
-                                        // Create child
-                                        String childName = getRandomName();
-                                        Gender childGender = getRandomGender();
-                                        // Create child of the same type as the female character
-                                        Actor child = femaleChar.createChild(childName, childGender);
-                                        children.add(child);
+                                    //----- Sleep
+                                    femaleChar.doActivity(Activity.SLEEP, village);
+                                    maleChar.doActivity(Activity.SLEEP, village);
 
-                                    } catch (BuildingFullException exception) {
-                                        System.err.println("Building is already full, cannot enter to reproduce");
-                                    } catch (InvalidBuildingAccessException exception) {
-                                        System.err.println("Impossible to enter this building, access is not authorized");
-                                    }
                                 }
                             }
                         }
@@ -611,14 +631,28 @@ public class Simulation {
         // Every character too old dies
         List<Actor> deceasedActors = new ArrayList<>();
         for (Actor actor : actors) {
-            if (actor.getAge() > 60) {
+            if (actor.getHunger() > 12) {
+                // Dies from hunger
+                deceasedActors.add(actor);
+            } else if (actor.getAge() > 60) {
                 if (getRandomInt(1, 5) == 1) {
-                    // Dies
+                    // Dies from old age
                     deceasedActors.add(actor);
                 }
             }
         }
         actors.removeAll(deceasedActors);
+
+        // Print conclusion of each frame
+        if (hour == 1) { // Every actor woke up
+
+        } else if (hour == 2) { // Everyone work
+            System.out.println("--> Food produced during the day: " + totalFoodProduced);
+        } else if (hour == 3) { // Everyone entertain
+            System.out.println("--> Food consumed during the afternoon: " + totalFoodConsumed);
+        } else if (hour == 0) { // Everyone sleep
+
+        }
     }
 
     /**

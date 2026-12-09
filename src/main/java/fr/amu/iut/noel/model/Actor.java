@@ -1,5 +1,22 @@
 package fr.amu.iut.noel.model;
 
+import java.util.Random;
+import java.util.random.RandomGenerator;
+
+import fr.amu.iut.noel.building.Building;
+import fr.amu.iut.noel.building.Confectionery;
+import fr.amu.iut.noel.building.StorageReserve;
+import fr.amu.iut.noel.character.ChristmasFairy;
+import fr.amu.iut.noel.character.PranksterImp;
+import fr.amu.iut.noel.character.VisitingChild;
+import fr.amu.iut.noel.creatures.LivingSnowman;
+import fr.amu.iut.noel.creatures.Lycanthrope;
+import fr.amu.iut.noel.creatures.NorthSpirit;
+import fr.amu.iut.noel.exception.BuildingFullException;
+import fr.amu.iut.noel.exception.InvalidBuildingAccessException;
+import fr.amu.iut.noel.interfaces.Entertainable;
+import fr.amu.iut.noel.interfaces.Worker;
+
 /**
  * Base class managing characters in the game, whether they are humanoids or creatures.
  *
@@ -13,6 +30,8 @@ public abstract class Actor {
     private int hunger;
     private int tiredness;
     private int xmasMagic;
+
+    private Building currentBuilding;
 
     private static int currentID = 1;
 
@@ -44,15 +63,35 @@ public abstract class Actor {
      * Emits a sound.
      */
     public void emitSound() {
-        // TODO: Work
         System.out.println("<Beep> im an actor and I did not define my sound method <bip>");
     }
 
     /**
-     * Moves the character.
+     * Moves the character inside or outside a building.
      */
-    public void move() {
-        // TODO: Work
+    public void move(Building building) {
+        if (building != null) {
+            if (!currentBuilding.equals(building)) {
+                // Different buildings, leave the previous one
+                if (currentBuilding.getOccupants().contains(this)) {
+                    currentBuilding.removeOccupant(this);
+                }
+            }
+            // Enter new building
+            currentBuilding = building;
+            try {
+                currentBuilding.addOccupant(this);
+            } catch (BuildingFullException exception) {
+                System.err.println("The building is full, cannot enter");
+            } catch(InvalidBuildingAccessException exception) {
+                System.err.println("Permission not granted to enter this building");
+            }
+        } else if (currentBuilding != null) {
+            // Leave current building
+            if (currentBuilding.getOccupants().contains(this)) {
+                currentBuilding.removeOccupant(this);
+            }
+        }
     }
 
     /**
@@ -85,8 +124,56 @@ public abstract class Actor {
      *
      * @param activity the activity to perform
      */
-    public void doActivity(Activity activity) {
-        // TODO: Work
+    public void doActivity(Activity activity, SantaVillage village) {
+        switch (activity) {
+            case PLAY:
+                // Entertain if possible
+                if (this instanceof Entertainable) {
+                    ((Entertainable) this).entertain();
+                }
+                break;
+            case WORK:
+                // Work if possible
+                if (this instanceof Worker) {
+                    this.work(village);
+                }
+                break;
+            case SLEEP:
+                // Sleep (reset tiredness to 0)
+                this.setTiredness(0);
+                break;
+            default:
+                break;
+        }
+    }
+
+    private static Random generator = Random.from(RandomGenerator.getDefault());
+    private static int getRandomInt(int min, int max) {
+        return generator.nextInt(min, max);
+    }
+
+    public void work(SantaVillage village) {
+        if (this.getCurrentBuilding() instanceof Confectionery) {
+            // Working in the confectionery to produce food
+            FoodType producedRandomFoodType = FoodType.values()[getRandomInt(0, FoodType.values().length)];
+            // Get a storage from the village with some empty space left
+            StorageReserve storage = null;
+            int currentFoundQuantity = 0;
+            for (Building building : village.getBuildings()) {
+                if (building instanceof StorageReserve) {
+                    if (storage == null) {
+                        // No current storage so we can only choose this one
+                        storage = (StorageReserve) building;
+                    } else if (((StorageReserve) building).getQuantity(producedRandomFoodType) < currentFoundQuantity) {
+                        // This reserve has less of this food type so we store there
+                        storage = (StorageReserve) building;
+                    }
+                }
+            }
+            if (storage != null) {
+                storage.addFood(producedRandomFoodType, 2);
+            }
+        }
     }
 
     /**
@@ -119,6 +206,15 @@ public abstract class Actor {
      * @param prank the prank witnessed
      */
     public abstract void witnessPrank(Prank prank);
+
+    /**
+     * Returns the character's current building.
+     *
+     * @return the building
+     */
+    public Building getCurrentBuilding() {
+        return currentBuilding;
+    }
 
     /**
      * Returns the character's id.

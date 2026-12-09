@@ -4,6 +4,7 @@ import fr.amu.iut.noel.interfaces.Entertainable;
 import fr.amu.iut.noel.interfaces.Worker;
 import fr.amu.iut.noel.model.Creature;
 import fr.amu.iut.noel.model.Gender;
+import fr.amu.iut.noel.model.SantaVillage;
 
 /**
  * Represents a living snowman in Santa's Village.
@@ -30,16 +31,5 @@ public class LivingSnowman extends Creature implements Entertainable, Worker {
     @Override
     public void entertain() {
         super.modifyXmasMagic(ACTIVITY_MAGIC);
-    }
-
-    /**
-     * Allows the living snowman to work.
-     *
-     * @see fr.amu.iut.noel.interfaces.Worker#work()
-     */
-    @Override
-    public void work() {
-        // TODO: Work
-        System.out.println("Working...");
     }
 }

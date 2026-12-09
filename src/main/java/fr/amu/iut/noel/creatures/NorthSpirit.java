@@ -31,15 +31,4 @@ public class NorthSpirit extends Creature implements Entertainable, Worker {
     public void entertain() {
         super.modifyXmasMagic(ACTIVITY_MAGIC);
     }
-
-    /**
-     * Allows the northern spirit to work.
-     *
-     * @see fr.amu.iut.noel.interfaces.Worker#work()
-     */
-    @Override
-    public void work() {
-        // TODO: Work
-        System.out.println("Working...");
-    }
 }

@@ -31,15 +31,4 @@ public class ChristmasFairy extends Humanoid implements Entertainable, Worker {
     public void entertain() {
         super.modifyXmasMagic(ACTIVITY_MAGIC);
     }
-
-    /**
-     * Allows the Christmas fairy to work.
-     *
-     * @see fr.amu.iut.noel.interfaces.Worker#work()
-     */
-    @Override
-    public void work() {
-        // TODO: Work
-        System.out.println("Working...");
-    }
 }

@@ -20,15 +20,4 @@ public class PostalElf extends Humanoid implements Worker {
     public PostalElf(String name, Gender gender, int age) {
         super(name, gender, age);
     }
-
-    /**
-     * Allows the postal elf to work.
-     *
-     * @see fr.amu.iut.noel.interfaces.Worker#work()
-     */
-    @Override
-    public void work() {
-        // TODO: Work
-        System.out.println("Working...");
-    }
 }
