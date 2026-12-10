@@ -19,4 +19,9 @@ public class Reindeer extends Creature {
     public Reindeer(String name, Gender gender, int age) {
         super(name, gender, age);
     }
+
+    @Override
+    public void emitSound() {
+        System.out.println("Hrrr (#" + getId() + ")");
+    }
 }
