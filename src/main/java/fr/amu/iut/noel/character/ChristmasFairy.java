@@ -22,6 +22,11 @@ public class ChristmasFairy extends Humanoid implements Entertainable, Worker {
         super(name, gender, age);
     }
 
+    @Override
+    public void emitSound() {
+        System.out.println("Dlink dlink (#" + getId() + ")");
+    }
+
     /**
      * Allows the Christmas fairy to entertain.
      *

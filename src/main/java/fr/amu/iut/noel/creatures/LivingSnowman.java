@@ -4,7 +4,6 @@ import fr.amu.iut.noel.interfaces.Entertainable;
 import fr.amu.iut.noel.interfaces.Worker;
 import fr.amu.iut.noel.model.Creature;
 import fr.amu.iut.noel.model.Gender;
-import fr.amu.iut.noel.model.SantaVillage;
 
 /**
  * Represents a living snowman in Santa's Village.
@@ -21,6 +20,11 @@ public class LivingSnowman extends Creature implements Entertainable, Worker {
      */
     public LivingSnowman(String name, Gender gender, int age) {
         super(name, gender, age);
+    }
+
+    @Override
+    public void emitSound() {
+        System.out.println("<snow sound> (#" + getId() + ")");
     }
 
     /**

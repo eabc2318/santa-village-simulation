@@ -6,12 +6,6 @@ import java.util.random.RandomGenerator;
 import fr.amu.iut.noel.building.Building;
 import fr.amu.iut.noel.building.Confectionery;
 import fr.amu.iut.noel.building.StorageReserve;
-import fr.amu.iut.noel.character.ChristmasFairy;
-import fr.amu.iut.noel.character.PranksterImp;
-import fr.amu.iut.noel.character.VisitingChild;
-import fr.amu.iut.noel.creatures.LivingSnowman;
-import fr.amu.iut.noel.creatures.Lycanthrope;
-import fr.amu.iut.noel.creatures.NorthSpirit;
 import fr.amu.iut.noel.exception.BuildingFullException;
 import fr.amu.iut.noel.exception.InvalidBuildingAccessException;
 import fr.amu.iut.noel.interfaces.Entertainable;
@@ -135,7 +129,9 @@ public abstract class Actor {
      */
     public void restore(Food eatingFood) {
         // Eat food
-        this.eat(eatingFood);
+        if (eatingFood != null) {
+            this.eat(eatingFood);
+        }
         // Slightly get less tired
         setTiredness(getTiredness()-1);
     }
@@ -176,7 +172,7 @@ public abstract class Actor {
                 break;
             case SLEEP:
                 // Sleep (reset tiredness to 0)
-                this.setTiredness(0);
+                this.setTiredness(this.getTiredness()-5);
                 break;
             default:
                 break;
@@ -189,9 +185,8 @@ public abstract class Actor {
     }
 
     public void work(SantaVillage village) {
-        System.out.println("working...");
+        System.out.println(this.getName() + " (#" + this.getId() + ") is working...");
         if (this.getCurrentBuilding() instanceof Confectionery) {
-            System.out.println("mmaking foododd miam");
             // Working in the confectionery to produce food
             FoodType producedRandomFoodType = FoodType.values()[getRandomInt(0, FoodType.values().length)];
             // Get a storage from the village with some empty space left
@@ -208,7 +203,6 @@ public abstract class Actor {
                 }
             }
             if (storage != null) {
-                System.out.println("made food yey");
                 storage.addFood(producedRandomFoodType, 2);
             }
         }
@@ -232,6 +226,7 @@ public abstract class Actor {
      * @param food the food item to eat
      */
     public void eat(Food food) {
+        System.out.println(this.getName() + " (#" + this.getId() + ") is eating...");
         hunger -= food.getNutritionValue();
         if (hunger < 0) {
             hunger = 0;
@@ -351,6 +346,9 @@ public abstract class Actor {
      */
     public void setHunger(int hunger) {
         this.hunger = hunger;
+        if (this.hunger < 0) {
+            this.hunger = 0;
+        }
     }
 
     /**
@@ -360,6 +358,9 @@ public abstract class Actor {
      */
     public void setTiredness(int tiredness) {
         this.tiredness = tiredness;
+        if (this.tiredness < 0) {
+            this.tiredness = 0;
+        }
     }
 
     /**
@@ -369,10 +370,13 @@ public abstract class Actor {
      */
     public void setXmasMagic(int xmasMagic) {
         this.xmasMagic = xmasMagic;
+        if (this.xmasMagic < 0) {
+            this.xmasMagic = 0;
+        }
     }
 
     @Override
     public String toString() {
-        return "Actor[id=" + id + ",name=" + name + ",gender=" + gender.toString() + ",age=" + age + ",hunger=" + hunger + ",tiredness=" + tiredness + ",xmasMagic=" + xmasMagic + "]";
+        return "Actor[id=" + id + ",name=" + name + ",gender=" + gender.toString() + ",age=" + age + ",hunger=" + hunger + ",tiredness=" + tiredness + ",xmasMagic=" + xmasMagic + "] (" + getClass().getSimpleName() + ")";
     }
 }

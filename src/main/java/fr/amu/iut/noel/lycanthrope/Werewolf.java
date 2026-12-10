@@ -123,6 +123,13 @@ public class Werewolf extends Lycanthrope implements HowlListener {
         }
     }
 
+    @Override
+    public void emitSound() {
+        Howl howl = new PackHowl(this, false);
+        System.out.println(howl.describe());
+        howl(howl);
+    }
+
     /** Whether this werewolf is able to hear howls (a young one is not). */
     public boolean canHear() {
         return getAgeCategory() != AgeCategory.YOUNG;

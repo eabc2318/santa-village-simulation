@@ -22,6 +22,11 @@ public class NorthSpirit extends Creature implements Entertainable, Worker {
         super(name, gender, age);
     }
 
+    @Override
+    public void emitSound() {
+        System.out.println("<spirit sound> (#" + getId() + ")");
+    }
+
     /**
      * Allows the northern spirit to entertain.
      *

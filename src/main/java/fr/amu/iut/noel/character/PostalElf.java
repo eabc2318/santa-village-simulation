@@ -20,4 +20,9 @@ public class PostalElf extends Humanoid implements Worker {
     public PostalElf(String name, Gender gender, int age) {
         super(name, gender, age);
     }
+
+    @Override
+    public void emitSound() {
+        System.out.println("hum hum hum (#" + getId() + ")");
+    }
 }
