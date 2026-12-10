@@ -6,6 +6,7 @@ import java.util.random.RandomGenerator;
 import fr.amu.iut.noel.building.Building;
 import fr.amu.iut.noel.building.Confectionery;
 import fr.amu.iut.noel.building.StorageReserve;
+import fr.amu.iut.noel.building.Workshop;
 import fr.amu.iut.noel.exception.BuildingFullException;
 import fr.amu.iut.noel.exception.InvalidBuildingAccessException;
 import fr.amu.iut.noel.interfaces.Entertainable;
@@ -186,8 +187,8 @@ public abstract class Actor {
 
     public void work(SantaVillage village) {
         System.out.println(this.getName() + " (#" + this.getId() + ") is working...");
-        if (this.getCurrentBuilding() instanceof Confectionery) {
-            // Working in the confectionery to produce food
+        if (this.getCurrentBuilding() instanceof Confectionery || this.getCurrentBuilding() instanceof Workshop) {
+            // Working in the confectionery or workshop to produce food
             FoodType producedRandomFoodType = FoodType.values()[getRandomInt(0, FoodType.values().length)];
             // Get a storage from the village with some empty space left
             StorageReserve storage = null;
