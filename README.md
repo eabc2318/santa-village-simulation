@@ -8,6 +8,12 @@
 
 HO HO HO ! Venez goûter à mes biscuits au goût qualité de dev, saupoudrés d'un peu de Javadoc et de CI, accompagnés d'un grand verre de lait de README.
 
+## Auteurs
+
+- **Mathias Mallet** [![GitHub](https://img.shields.io/badge/eabc2318-181717?style=flat&logo=github)](https://github.com/eabc2318)
+- **Audren Metery-Drouin** [![GitHub](https://img.shields.io/badge/Amadeustdev-181717?style=flat&logo=github)](https://github.com/Amadeustdev)
+- **Thomas Nguyen** [![GitHub](https://img.shields.io/badge/nguyen--thomas1-181717?style=flat&logo=github)](https://github.com/nguyen-thomas1)
+
 ## Documentation, Releases & Rapports en ligne
 
 - **Dernière Release (`.jar` téléchargeable) :** https://github.com/eabc2318/santa-village-simulation/releases/latest
