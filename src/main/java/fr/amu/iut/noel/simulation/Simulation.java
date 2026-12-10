@@ -31,6 +31,9 @@ public class Simulation {
     private static Scanner terminalScanner = new Scanner(System.in);  // Create a Scanner object (terminal input)
 
     private static final int soundEmission_percentChance = 5;
+    private static final int impTransformation_percentChance = 20;
+    
+    private static boolean simulationEnded = false;
 
     public static final String ANSI_RESET = "\u001B[0m";
     public static final String ANSI_BLACK = "\u001B[30m";
@@ -49,10 +52,46 @@ public class Simulation {
         return generator.nextInt(min, max);
     }
 
+    /**
+     * Actors emit random sounds
+     */
     private static void emitRandomActorSounds() {
         for (Actor actor : actors) {
             if (generator.nextInt(100) < soundEmission_percentChance) {
                 actor.emitSound();
+            }
+        }
+    }
+
+    /**
+     * Imp randomly turn into prankster imp to make pranks
+     */
+    private static void impRandomlyTransformate() {
+        for (Actor actor : actors) {
+            if (actor instanceof PranksterImp) {
+                if (generator.nextInt(100) < impTransformation_percentChance) {
+                    // Transform into a prankster imp
+                    PranksterImp pranksterImp = (PranksterImp) actor;
+                    pranksterImp.setPrankster(true);
+                    System.out.println("-> Imp (#" + actor.getId() + ") transformed into a prankster imp!");
+
+                    // Do a prank
+                    Prank chosenPrank = Prank.values()[getRandomInt(0, Prank.values().length)];
+                    System.out.println("Imp (#" + actor.getId() + ") did the prank: "+ chosenPrank.toString() +"!");
+
+                    Building currentBuilding = actor.getCurrentBuilding();
+                    if (currentBuilding != null) {
+                        for (Actor actorInBuilding : currentBuilding.getOccupants()) {
+                            if (actorInBuilding != actor) {
+                                System.out.println(actorInBuilding.getName() + " (#" + actorInBuilding.getId() + ") saw the prank..");
+                                actorInBuilding.witnessPrank(chosenPrank);
+                            }
+                        }
+                    }
+
+                    // Transform back into an imp
+                    pranksterImp.setPrankster(false);
+                }
             }
         }
     }
@@ -97,13 +136,13 @@ public class Simulation {
     public static void displayActors() {
         System.out.println("Acteurs actuelles dans la simulation:");
         for (Actor actor : actors) {
-            System.out.println(actor);
+            System.out.println("\t" + ANSI_RED + actor + ANSI_RESET);
         }
     }
     public static void displayActors(Building building) {
         System.out.println("Acteurs actuelles dans ce bâtiment:");
         for (Actor actor : building.getOccupants()) {
-            System.out.println(actor);
+            System.out.println("\t" + ANSI_RED + actor + ANSI_RESET);
         }
     }
 
@@ -142,6 +181,13 @@ public class Simulation {
             // Batîments uniques
             village.addBuilding(SantaHouse.getInstance()); // Only one Santa House
             village.addBuilding(ClockTower.getInstance()); // Only one ClockTower
+
+            // StorageReserve
+            for (int i=0; i < 2; i = i+1) { // 2 StorageReserve
+                int area = getRandomInt(30, 50);
+                int capacity = getRandomInt(5, 8);
+                village.addBuilding(new StorageReserve(area, capacity));
+            }
 
             // Dormitory
             for (int i=0; i < 3; i = i+1) { // 2 Dormitory
@@ -199,13 +245,6 @@ public class Simulation {
                 int area = getRandomInt(30, 50);
                 int capacity = getRandomInt(7, 8);
                 village.addBuilding(new Playground(area, capacity));
-            }
-
-            // StorageReserve
-            for (int i=0; i < 2; i = i+1) { // 2 StorageReserve
-                int area = getRandomInt(30, 50);
-                int capacity = getRandomInt(5, 8);
-                village.addBuilding(new StorageReserve(area, capacity));
             }
 
             // Autres
@@ -276,11 +315,12 @@ public class Simulation {
             System.out.println("1 - Examine a building");
             System.out.println("2 - Request a review for a building");
             System.out.println("3 - Transfer a character between buildings");
-            System.out.println("4 - Go to next simulation frame (resume simulation for 6 hours)" + ANSI_RESET);
+            System.out.println("4 - Go to next simulation frame (resume simulation for 6 hours)");
+            System.out.println("5 - Stop simulation" + ANSI_RESET);
             System.out.println("Write your choice:");
 
             Integer choosedOption = Integer.parseInt(terminalScanner.nextLine());
-
+            
             switch (choosedOption) {
                 case 0:
                     // Display all the village buildings
@@ -403,6 +443,9 @@ public class Simulation {
                 case 4:
                     System.out.println("Resuming simulation..");
                     break;
+                case 5:
+                    simulationEnded = true;
+                    break;
                 default:
                     throw new Exception("Invalid user choice");
             }
@@ -455,7 +498,7 @@ public class Simulation {
             if (aBuilding.canAccept(actor) && IsSleepingBuilding(aBuilding)) {
                 // Only keep the building with the least amount of people inside
                 if (found != null) {
-                    if (aBuilding.getCapacity()-aBuilding.getOccupantCount() < found.getCapacity()-found.getOccupantCount()) {
+                    if (aBuilding.getCapacity()-aBuilding.getOccupantCount() > found.getCapacity()-found.getOccupantCount()) {
                         found = aBuilding;
                     }
                 } else {
@@ -513,7 +556,7 @@ public class Simulation {
             if (aBuilding.canAccept(actor) && IsEntertainementBuilding(aBuilding)) {
                 // Only keep the building with the least amount of people inside
                 if (found != null) {
-                    if (aBuilding.getCapacity()-aBuilding.getOccupantCount() < found.getCapacity()-found.getOccupantCount()) {
+                    if (aBuilding.getCapacity()-aBuilding.getOccupantCount() > found.getCapacity()-found.getOccupantCount()) {
                         found = aBuilding;
                     }
                 } else {
@@ -562,7 +605,7 @@ public class Simulation {
         // Detect if it's currently a love "season"
         boolean loveSeason = false;
         if (day == 10 || day == 20 || day == 30) {
-            loveSeason = true;
+            //loveSeason = true;
         }
 
         // Display date
@@ -570,6 +613,7 @@ public class Simulation {
         System.out.println("Resuming simulation...");
         System.out.println("Date actuelle: " + hour*6 + "h " + day + "/" + month);
 
+        // Actors make random sounds
         emitRandomActorSounds();
 
         // Waking up
@@ -759,7 +803,15 @@ public class Simulation {
             actor.setTiredness(actor.getTiredness()+1);
         }
 
-        // Every character too old dies
+        // Every character age goes up by 1
+        for (Actor actor : actors) {
+            actor.setAge(actor.getAge()+1);
+        }
+
+        // Imp randomly turn into prankster imp
+        impRandomlyTransformate();
+
+        // Every character too old / too hungry / too tired dies
         List<Actor> deceasedActors = new ArrayList<>();
         for (Actor actor : actors) {
             if (actor.getHunger() > 12) {
@@ -814,15 +866,15 @@ public class Simulation {
         // Init
         initSimulation();
         // Run the simulation for n steps
-        int n = 500;
-        for (int i=1; i < n; i++) {
+        while (!simulationEnded) {
             // Santa Claus actions
             santaOrder();
-            // Step
-            stepSimulation();
-
-            System.out.println(ANSI_GREEN + "-----------------------------------------------------------------" + ANSI_RESET);
-            System.out.println("HO HO HO, 6 hours have now passed.");
+            if (!simulationEnded) {
+                // Step
+                stepSimulation();
+                System.out.println(ANSI_GREEN + "-----------------------------------------------------------------" + ANSI_RESET);
+                System.out.println("HO HO HO, 6 hours have now passed.");
+            }
         }
         System.out.println(ANSI_GREEN + "-----------------------------------------------------------------" + ANSI_RESET);
         System.out.println("End of simulation...");
