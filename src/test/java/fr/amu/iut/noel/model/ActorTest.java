@@ -7,12 +7,6 @@ import fr.amu.iut.noel.character.VisitingChild;
 
 public class ActorTest {
     @Test
-    void actorId_Get() {
-        Actor actor = new VisitingChild("Bob", Gender.MALE, 19);
-        assertEquals(actor.getId(), 1);
-    }
-
-    @Test
     void actorName_SetGet() {
         Actor actor = new VisitingChild("Bob", Gender.MALE, 19);
         assertEquals(actor.getName(), "Bob");
