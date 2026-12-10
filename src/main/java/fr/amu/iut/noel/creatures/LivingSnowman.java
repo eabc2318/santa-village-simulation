@@ -22,6 +22,11 @@ public class LivingSnowman extends Creature implements Entertainable, Worker {
         super(name, gender, age);
     }
 
+    @Override
+    public void emitSound() {
+        System.out.println("<snow sound> (#" + getId() + ")");
+    }
+
     /**
      * Allows the living snowman to entertain.
      *
@@ -30,16 +35,5 @@ public class LivingSnowman extends Creature implements Entertainable, Worker {
     @Override
     public void entertain() {
         super.modifyXmasMagic(ACTIVITY_MAGIC);
-    }
-
-    /**
-     * Allows the living snowman to work.
-     *
-     * @see fr.amu.iut.noel.interfaces.Worker#work()
-     */
-    @Override
-    public void work() {
-        // TODO: Work
-        System.out.println("Working...");
     }
 }

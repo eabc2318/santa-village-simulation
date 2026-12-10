@@ -21,6 +21,11 @@ public class VisitingChild extends Humanoid implements Entertainable {
         super(name, gender, age);
     }
 
+    @Override
+    public void emitSound() {
+        System.out.println("Yippee (#" + getId() + ")");
+    }
+
     /**
      * Entertains the visiting child, doubling the Christmas magic gained.
      *

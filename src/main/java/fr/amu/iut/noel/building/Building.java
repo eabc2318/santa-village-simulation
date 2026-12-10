@@ -16,6 +16,9 @@ import java.util.List;
  */
 public abstract class Building {
 
+    private static int nextId = 1;
+
+    private final int id;
     private final double area;
     private final int capacity;
     private Cleanliness cleanliness;
@@ -28,6 +31,7 @@ public abstract class Building {
      * @param capacity the maximum number of characters the building can hold
      */
     protected Building(double area, int capacity) {
+        this.id = nextId++;
         this.area = area;
         this.capacity = capacity;
         this.cleanliness = Cleanliness.GOOD;
@@ -131,11 +135,29 @@ public abstract class Building {
     }
 
     /**
+     * Returns the unique identifier of this building.
+     *
+     * @return the building ID
+     */
+    public int getId() {
+        return id;
+    }
+
+    /**
      * Returns an unmodifiable view of the characters currently in the building.
      *
      * @return the list of occupants
      */
     public List<Actor> getOccupants() {
         return Collections.unmodifiableList(occupants);
+    }
+
+    @Override
+    public String toString() {
+        return getClass().getSimpleName()
+                + " #" + id
+                + " [area=" + area
+                + ", occupants=" + occupants.size() + "/" + capacity
+                + ", cleanliness=" + cleanliness + "]";
     }
 }
