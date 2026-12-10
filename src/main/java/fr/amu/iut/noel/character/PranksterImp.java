@@ -20,6 +20,11 @@ public class PranksterImp extends Imp {
         super(name, gender, age);
     }
 
+    @Override
+    public void emitSound() {
+        System.out.println("He heh eh (#" + getId() + ")");
+    }
+
     /**
      * Plays a prank.
      *

@@ -35,17 +35,6 @@ public abstract class Imp extends Humanoid implements Entertainable, Worker {
     }
 
     /**
-     * Allows the imp to work.
-     *
-     * @see fr.amu.iut.noel.interfaces.Worker#work()
-     */
-    @Override
-    public void work() {
-        // TODO: Work
-        System.out.println("Working...");
-    }
-
-    /**
      * Sets whether the imp is in prankster mode.
      *
      * @param prankster {@code true} to enable prankster mode, {@code false} otherwise

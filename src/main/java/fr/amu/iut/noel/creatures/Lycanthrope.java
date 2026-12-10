@@ -31,15 +31,4 @@ public abstract class Lycanthrope extends Creature implements Entertainable, Wor
     public void entertain() {
         super.modifyXmasMagic(ACTIVITY_MAGIC);
     }
-
-    /**
-     * Allows the lycanthrope to work.
-     *
-     * @see fr.amu.iut.noel.interfaces.Worker#work()
-     */
-    @Override
-    public void work() {
-        // TODO: Work
-        System.out.println("Working...");
-    }
 }
